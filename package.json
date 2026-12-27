@@ -1,0 +1,1 @@
+{"dependencies":{"pg":"^8.23.1","ws":"^8.23.4"},"description":"Apex Evolution — free-to-play browser evolution game with real multiplayer","engines":{"node":">=18"},"main":"server.js","name":"apex-evolution","scripts":{"start":"node server.js"},"version":"1.0.0"}
