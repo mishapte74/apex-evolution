@@ -445,3 +445,13 @@ Screenshot în browser real neverificat aici.
   skinurile rechinului). Sursa: `daynight-setting-zoom-deepseek.js`
   (patch-ul presupunea globale generice — adaptat pe codul real).
   Fără schimbare de server.
+
+## Update 2026-12-28 (04:00-08:00, autonom)
+- Alge/kelp + seaweed mai detaliate (lame stratificate, vezicule de aer, rădăcini holdfast, 4 palete), sway cu două frecvențe (curent lent + ripple), bază fixă.
+- Animale: 6 noi (Armadillo, Mountain Goat, Heron, Sloth, Manta Ray, Lanternfish) = 47 specii, alegere a 4-a la tier-urile 2/4/5/7/9/10; detalii per specie (branhii rechin, carapace țestoasă, cap alb vultur, spini croc/dragon etc.).
+- Noapte realistă: întuneric lin după oră, gradient albastru-teal, lună cu cratere + glow după oră, stele twinkle doar în cer, glow cald dawn/dusk + reflexie, sparkles bioluminescente în adânc, vignetă.
+- Apă realistă: caustice 2 straturi care se sting cu adâncimea, god rays, ceață de adâncime/abis, suprafață cu spumă + shimmer, bule, streaks de distorsiune.
+- Animații: pești cu stretch la burst/sprint + trail de bule + wag modulat de faza de înot; alge cu sway dublu.
+- Meat drop XP: animalele moarte lasă 1-3 bucăți de carne (XP + heal mic, magnet, despawn 25s, boții o pot mânca).
+- Top5 Claude (fezabil): versiune protocol (refresh la mismatch), protecție spawn existentă + după reconnect, săgeți de pericol off-screen, grație deconectare 15s (aceeași viață la reconnect), cap XP server (bucket 900/min, tier-ul nu sare fără XP acceptat).
+- Surse: ChatGPT animale, DeepSeek alge/decor/noapte, Claude apă/sisteme — toate adaptate, nu lipite brut. Testat headless: sintaxă, 47 specii desenate fără erori/NaN, server 2 clienți + proto/resume/XP-cap. Preview din cod: preview-2026-12-28.png (nu screenshot).

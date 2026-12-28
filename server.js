@@ -39,7 +39,12 @@ const TIER_R = [20, 26, 31, 39, 48, 59, 69, 81, 92, 104, 117, 134]; // smaller x
 const TIER_HP = [240, 320, 420, 560, 760, 1000, 1350, 1800, 2400, 3200, 4300, 5800];
 const radiusForTier = (tier) => TIER_R[clamp(Math.floor(tier || 0), 0, TIER_R.length - 1)];
 const MAX_SPEED       = 1400;      // px/s sanity clamp
-const MAX_MSGS_PER_S  = 40;        // rate limit per client
+const MAX_MSGS_PER_S  = 40;
+const PROTO = 2;                 // protocol version (client join must match)
+const TIER_XP_SRV = [0, 20, 45, 90, 170, 320, 580, 1050, 1850, 3200, 5500, 9500];
+const XP_PER_MIN = 900;          // server XP sanity bucket
+const RESUME_GRACE_MS = 15000;   // disconnect grace: same life on reconnect
+const resumeSessions = new Map(); // resume token -> player        // rate limit per client
 
 const log = (...a) => { if (DEBUG) console.log('[srv]', ...a); };
 const err = (...a) => console.error('[srv]', ...a);
@@ -382,7 +387,7 @@ function checkEating() {
   const now = Date.now();
   const alive = [];
   for (const p of players.values()) {
-    if (p.alive && now - p.spawnTime >= SPAWN_PROTECT_MS) alive.push(p);
+    if (p.alive && p.ws && now - p.spawnTime >= SPAWN_PROTECT_MS) alive.push(p);
   }
   alive.sort((a, b) => b.radius - a.radius); // big first
   const eaten = new Set();
@@ -401,6 +406,7 @@ function checkEating() {
       if (dist <= big.radius * 1.05) {
         // EAT
         small.alive = false;
+        if (small.resume) resumeSessions.delete(small.resume);
         eaten.add(small.id);
         big.kills = (big.kills || 0) + 1;
         const gain = Math.floor(small.radius * 4 + small.score * 0.4 + 20);
@@ -535,6 +541,34 @@ wss.on('connection', ws => {
     // ---- join ----
     if (msg.type === 'join') {
       if (player) return;
+      if (msg.proto !== PROTO) {
+        try { ws.send(JSON.stringify({ type: 'error', message: 'Game updated — please refresh the page' })); } catch (e) {}
+        try { ws.close(4001, 'proto'); } catch (e) {}
+        return;
+      }
+      // reconnect grace: resume token + same name = same life
+      const resumeP = (typeof msg.resume === 'string') ? resumeSessions.get(msg.resume) : null;
+      if (resumeP && !resumeP.ws && resumeP.alive &&
+          keyOf(resumeP.name) === keyOf(String(msg.name||'').replace(/[^\w\s\-_.]/g,'').trim().slice(0,16))) {
+        clearTimeout(resumeP.graceTimer);
+        player = resumeP;
+        player.ws = ws;
+        player.lastSeen = Date.now();
+        player.spawnTime = Date.now(); // brief spawn protection after reconnect
+        player.pendingRespawn = true;  // allow teleport back to stored position
+        const accR = ensureAccount(player.name);
+        sendTo(player.id, {
+          type: 'welcome', id: player.id, proto: PROTO, resume: player.resume, resumed: true,
+          world: { w: WORLD_W, h: WORLD_H, skyTop: SKY_TOP },
+          spawn: { x: player.x, y: player.y }, spawnFriend: null, tick: TICK_MS,
+          account: { coins: accR.coins, skins: accR.skins, equippedSkin: accR.equippedSkin, missions: accR.missions },
+          social: friendsPayload(player.name), dayNight: dayNightNow(),
+        });
+        broadcast({ type: 'join', id: player.id, name: player.name, t: Date.now() }, player.id);
+        broadcastLeaderboard(true);
+        log(`resume ${player.name} (${players.size} online)`);
+        return;
+      }
       const id = nextId++;
       const spawn = randSpawn();
       // Accept initial state (client may already have evolved)
@@ -569,11 +603,17 @@ wss.on('connection', ws => {
       player.skin = SKIN_PRICES[msg.skin] !== undefined ? msg.skin : 'normal';
       const acc = ensureAccount(player.name);
       if (!acc.skins.includes(player.skin)) player.skin = acc.equippedSkin || 'normal';
+      player.resume = crypto.randomUUID();
+      player.xpOk = TIER_XP_SRV[player.tier] || 0;
+      player.xpBucket = XP_PER_MIN;
+      player.xpAt = Date.now();
+      resumeSessions.set(player.resume, player);
       players.set(id, player);
       const near = spawnNearFriend(player);
       if (near) { player.x = near.x; player.y = near.y; player.pendingRespawn = true; }
       sendTo(id, {
-        type: 'welcome', id, world: { w: WORLD_W, h: WORLD_H, skyTop: SKY_TOP },
+        type: 'welcome', id, proto: PROTO, resume: player.resume, resumed: false,
+        world: { w: WORLD_W, h: WORLD_H, skyTop: SKY_TOP },
         spawn: { x: player.x, y: player.y }, spawnFriend: near ? near.friend : null, tick: TICK_MS,
         account: { coins: acc.coins, skins: acc.skins, equippedSkin: acc.equippedSkin, missions: acc.missions },
         social: friendsPayload(player.name), dayNight: dayNightNow(),
@@ -615,7 +655,24 @@ wss.on('connection', ws => {
       player.vy = clamp(msg.vy ?? 0, -MAX_SPEED, MAX_SPEED);
       player.angle = typeof msg.angle === 'number' && isFinite(msg.angle) ? msg.angle : player.angle;
       if (typeof msg.species === 'string') player.species = msg.species.slice(0, 24);
-      if (typeof msg.tier === 'number') player.tier = clamp(msg.tier, 0, 11);
+      // XP sanity: bucket refill, tier only rises with server-accepted XP
+      {
+        const nowXp = Date.now();
+        player.xpBucket = Math.min(XP_PER_MIN,
+          (player.xpBucket ?? XP_PER_MIN) + (nowXp - (player.xpAt || nowXp)) * XP_PER_MIN / 60000);
+        player.xpAt = nowXp;
+        if (typeof msg.lifeXp === 'number' && isFinite(msg.lifeXp)) {
+          const want = msg.lifeXp - (player.xpOk || 0);
+          const add = Math.max(0, Math.min(want, player.xpBucket));
+          player.xpOk = (player.xpOk || 0) + add;
+          player.xpBucket -= add;
+        }
+      }
+      if (typeof msg.tier === 'number') {
+        const wantTier = clamp(msg.tier, 0, 11);
+        if (wantTier <= player.tier || (player.xpOk || 0) >= (TIER_XP_SRV[wantTier] ?? Infinity))
+          player.tier = wantTier;
+      }
       player.radius = radiusForTier(player.tier); // fixed size per tier, XP/eating never grows
       if (typeof msg.hp === 'number') player.hp = clamp(msg.hp, 0, player.maxHp);
       if (typeof msg.maxHp === 'number') player.maxHp = clamp(msg.maxHp, 1, 10000);
@@ -639,6 +696,7 @@ wss.on('connection', ws => {
       player.maxHp = TIER_HP[0];
       player.score = 0;
       player.tier = 0;
+      player.xpOk = 0; player.xpBucket = XP_PER_MIN; player.xpAt = Date.now();
       player.kills = 0; // death loses all progress
       player.alive = true;
       player.spawnTime = Date.now();
@@ -753,16 +811,24 @@ wss.on('connection', ws => {
   });
 
   ws.on('close', () => {
-    if (!player) return;
-    players.delete(player.id);
-    rateLimits.delete(player.id);
-    for (const fk of (social.friends[keyOf(player.name)] || [])) {
-      const f = onlineByName(fk);
-      if (f) sendTo(f.id, { type: 'friend_presence', username: player.name, online: false });
-    }
-    broadcast({ type: 'leave', id: player.id, name: player.name, t: Date.now() });
-    broadcastLeaderboard(true);
-    log(`leave ${player.name} (${players.size} online)`);
+    if (!player || player.ws !== ws) return;
+    const p = player;
+    p.ws = null; p.vx = 0; p.vy = 0;
+    rateLimits.delete(p.id);
+    // 15s grace: reconnect with resume token keeps the same life
+    p.graceTimer = setTimeout(() => {
+      if (p.ws) return;
+      players.delete(p.id);
+      if (p.resume) resumeSessions.delete(p.resume);
+      for (const fk of (social.friends[keyOf(p.name)] || [])) {
+        const f = onlineByName(fk);
+        if (f) sendTo(f.id, { type: 'friend_presence', username: p.name, online: false });
+      }
+      broadcast({ type: 'leave', id: p.id, name: p.name, t: Date.now() });
+      broadcastLeaderboard(true);
+      log(`leave ${p.name} (${players.size} online)`);
+    }, RESUME_GRACE_MS);
+    log(`disconnect grace ${p.name}`);
   });
 
   ws.on('error', e => err('ws', e.message));

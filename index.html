@@ -496,7 +496,7 @@
       <div class="panel menuCard" style="margin-top:16px">
         <h3>Encyclopedia <span class="sub" id="encyCount">0 / 41 animals</span></h3>
         <div id="encyGrid"></div>
-        <p class="encyNote">41 animals to find across 10 huge biomes — half land, half water: desert, mountains, forest, lake, swamp, coral reef, jungle, ocean, abyss and a giant arctic. You discover one when you evolve into it or eat it. Watch for hermit crabs, dragonflies, anglerfish… and the Dragon!</p>
+        <p class="encyNote">47 animals to find across 10 huge biomes — half land, half water: desert, mountains, forest, lake, swamp, coral reef, jungle, ocean, abyss and a giant arctic. You discover one when you evolve into it or eat it. Watch for hermit crabs, dragonflies, anglerfish… and the Dragon!</p>
       </div>
     </div>
 
@@ -1742,11 +1742,17 @@ var SPECIES = {
   octopus: { name:"Octopus", kind:"squid", body:"#9e4ac8", belly:"#e2b8ff", stripe:"#5d1d8a", fin:"#7d2ea8", land:0.2, spd:1.05, ability:"Tentacles grab prey" },
   bat:     { name:"Bat", kind:"dragonfly", body:"#4a3d5e", belly:"#9e8ab8", stripe:"#241a36", fin:"#5e4c7a", land:1, fly:true, spd:1.2, ability:"Fast night flyer" },
   phoenix: { name:"Phoenix", kind:"eagle", body:"#ff7e2e", belly:"#ffe3ae", stripe:"#c83d0e", fin:"#ffb84d", land:1, fly:true, spd:1.1, ability:"FINAL FORM — fiery sky hunter" },
-  kraken:  { name:"Kraken", kind:"squid", body:"#5e2ea8", belly:"#c8a8ff", stripe:"#2c1454", fin:"#46207d", land:0, armor:0.65, ability:"FINAL FORM — terror of the abyss" }
+  kraken:  { name:"Kraken", kind:"squid", body:"#5e2ea8", belly:"#c8a8ff", stripe:"#2c1454", fin:"#46207d", land:0, armor:0.65, ability:"FINAL FORM — terror of the abyss" },
+  armadillo:{ name:"Armadillo", kind:"armadillo", body:"#a77a52", belly:"#d5b58a", stripe:"#e1c49b", fin:"#76513e", land:1, spd:0.92, armor:0.7, ability:"Armored shell: takes much less damage in the desert" },
+  goat:    { name:"Mountain Goat", kind:"goat", body:"#ded7c3", belly:"#f0e9d8", stripe:"#8e8171", fin:"#51483f", land:1, spd:1.05, ability:"Cliff climber of the mountains" },
+  heron:   { name:"Heron", kind:"heron", body:"#8497a7", belly:"#e5e5dc", stripe:"#4b647b", fin:"#d9a64c", land:1, fly:true, spd:1.02, ability:"Long bill, long legs: stalks the lake shallows and dives" },
+  sloth:   { name:"Sloth", kind:"sloth", body:"#927c55", belly:"#c5b48a", stripe:"#596747", fin:"#493c2d", land:1, spd:0.85, armor:0.8, ability:"Slow jungle tank with hooked claws" },
+  manta:   { name:"Manta Ray", kind:"manta", body:"#354d67", belly:"#d8e1df", stripe:"#85aab3", fin:"#263c55", land:0, spd:1.08, ability:"Huge wings glide over the reef and ocean" },
+  lantern: { name:"Lanternfish", kind:"lantern", body:"#34435c", belly:"#75869b", stripe:"#82d9d2", fin:"#25354e", land:0, ability:"Glowing lure and lights of the abyss" }
 
 };
 /* 23 animals in the whole game */
-var ENCY_ORDER = ["clown","tadpole","hermit","crab","frog","dragonfly","duck","turtle","snapping","shark","angler","croc","komodo","eagle","polar","hippo","squid","dragon","seagull","pelican","penguin","sardine","rabbit","goldfish","puffer","jellyfish","catfish","stingray","fox","seal","owl","dolphin","wolf","bear","orca","whale","otter","octopus","bat","phoenix","kraken"];
+var ENCY_ORDER = ["clown","tadpole","hermit","crab","frog","dragonfly","duck","turtle","snapping","shark","angler","croc","komodo","eagle","polar","hippo","squid","dragon","seagull","pelican","penguin","sardine","rabbit","goldfish","puffer","jellyfish","catfish","stingray","fox","seal","owl","dolphin","wolf","bear","orca","whale","otter","octopus","bat","phoenix","kraken","armadillo","goat","heron","sloth","manta","lantern"];
 var SKINS = [
   { id:"normal", name:"Normal",  colors:null, unlock:"From the start" },
   { id:"gold",   price:100, name:"Gold",   colors:{ body:"#ffc93d", belly:"#fff0b3", stripe:"#ff9800", fin:"#f59e0b" }, unlock:"Reach Tier 3" },
@@ -1779,15 +1785,15 @@ var CHAIN = [null, "crab", "frog", "duck", "turtle", "shark", "croc", "eagle", "
 /* DeepSeek species-evolution adapted: 2-3 choices per tier (chunky kinds) */
 var TIER_CHOICES = [null,
   ["crab","hermit","goldfish"],
-  ["frog","puffer","jellyfish"],
+  ["frog","puffer","jellyfish","armadillo"],
   ["duck","catfish","rabbit"],
-  ["turtle","stingray","fox"],
-  ["shark","seal","owl"],
+  ["turtle","stingray","fox","goat"],
+  ["shark","seal","owl","heron"],
   ["croc","dolphin","wolf"],
-  ["eagle","orca","bear"],
+  ["eagle","orca","bear","sloth"],
   ["polar","whale","komodo"],
-  ["hippo","otter","pelican"],
-  ["squid","octopus","bat"],
+  ["hippo","otter","pelican","manta"],
+  ["squid","octopus","bat","lantern"],
   ["dragon","phoenix","kraken"]
 ];
 function choicesForTier(tier){ return (TIER_CHOICES[tier]||[CHAIN[tier]]).filter(function(id){return SPECIES[id];}); }
@@ -2386,7 +2392,7 @@ function drawAnimalChunky(c, a, t) {
   var spdA = Math.hypot(a.vx || 0, a.vy || 0);
   var spdF = Math.min(1, spdA / 280);
   var animPhase = (a.tailPh || 0) * 1.7 + t * (a.inWater ? 2.2 : 1.6);
-  var wag = Math.sin(animPhase) * (0.45 + 0.55 * spdF);
+  var wag = Math.sin(animPhase) * (0.45 + 0.55 * spdF) + Math.sin(a._swimPh || 0) * 0.18 * spdF;
   var flap = Math.sin(animPhase * 1.35) * (0.5 + 0.5 * spdF);
   c.save();
   c.rotate(a.angle);
@@ -2563,6 +2569,74 @@ function drawAnimalChunky(c, a, t) {
   }
 
 
+
+  /* Detail pass (ChatGPT, adapted): species markings over chunky body.
+     Wrapped save/restore so clipBlock cannot leak; scaled to body size. */
+  function drawSpeciesDetail(c, a, sp, r, t) {
+    var k = a.species;
+    c.save(); c.scale(1.3, 1.9);
+    if (k === "shark") {
+      for (var i=0;i<4;i++){ var x=-r*0.08-i*r*0.075; line(x,-r*0.2,x-r*0.015,r*0.17,r*0.035,sp.stripe); }
+      line(-r*0.38,-r*0.18,-r*0.28,-r*0.26,r*0.025,sp.belly);
+      line(-r*0.3,-r*0.12,-r*0.23,-r*0.2,r*0.025,sp.belly);
+    } else if (k === "turtle" || k === "snapping") {
+      ell(-r*0.08,0,r*0.37,r*0.29,0,sp.stripe);
+      line(-r*0.42,0,r*0.28,0,r*0.035,sp.fin);
+      line(-r*0.08,-r*0.28,-r*0.08,r*0.28,r*0.035,sp.fin);
+      for (var i2=0;i2<4;i2++){ var x2=-r*0.34+i2*r*0.18;
+        line(x2,-r*0.27,x2-r*0.05,-r*0.17,r*0.025,sp.belly);
+        line(x2,r*0.27,x2-r*0.05,r*0.17,r*0.025,sp.belly); }
+    } else if (k === "eagle") {
+      ell(r*0.59,-r*0.12,r*0.22,r*0.2,0,sp.belly);
+      line(-r*0.69,-r*0.14,-r*0.69,r*0.14,r*0.08,sp.belly);
+    } else if (k === "penguin") {
+      ell(r*0.08,0,r*0.38,r*0.29,0,sp.belly);
+      line(r*0.24,-r*0.23,r*0.34,0,r*0.045,sp.stripe);
+      line(r*0.34,0,r*0.24,r*0.23,r*0.045,sp.stripe);
+    } else if (k === "croc" || k === "komodo") {
+      for (var i3=0;i3<8;i3++){ var x3=-r*0.58+i3*r*0.15;
+        tri(x3-r*0.055,-r*0.19,x3,-r*0.32,x3+r*0.055,-r*0.19,sp.stripe);
+        tri(x3-r*0.055,r*0.19,x3,r*0.32,x3+r*0.055,r*0.19,sp.stripe); }
+    } else if (k === "dragon") {
+      for (var i4=0;i4<6;i4++){ var x4=-r*0.48+i4*r*0.16;
+        tri(x4-r*0.055,-r*0.18,x4,-r*(0.33+(i4%2)*0.035),x4+r*0.055,-r*0.18,sp.fin); }
+      for (var i5=0;i5<5;i5++){ var x5=-r*0.4+i5*r*0.17;
+        tri(x5-r*0.04,r*0.18,x5,r*0.28,x5+r*0.04,r*0.18,sp.stripe); }
+    } else if (k === "fox") {
+      ell(r*0.52,r*0.12,r*0.18,r*0.14,0,sp.belly);
+      ell(-r*0.68,0,r*0.16,r*0.2,0,sp.belly);
+    } else if (k === "orca") {
+      ell(r*0.4,-r*0.2,r*0.13,r*0.1,0,sp.belly);
+      ell(-r*0.12,r*0.13,r*0.34,r*0.17,0,sp.belly);
+    } else if (k === "dolphin") {
+      ell(r*0.05,r*0.18,r*0.43,r*0.14,0,sp.belly);
+      line(-r*0.28,-r*0.13,r*0.28,-r*0.1,r*0.025,sp.stripe);
+    } else if (k === "whale") {
+      for (var i6=0;i6<5;i6++){ var x6=r*0.02+i6*r*0.075; line(x6,r*0.18,x6+r*0.03,r*0.32,r*0.025,sp.stripe); }
+    } else if (k === "owl") {
+      ell(r*0.44,-r*0.03,r*0.22,r*0.25,0,sp.belly);
+      ell(r*0.44,-r*0.03,r*0.15,r*0.18,0,sp.stripe);
+    } else if (k === "bear" || k === "polar" || k === "wolf") {
+      ell(r*0.57,r*0.02,r*0.17,r*0.14,0,sp.belly);
+      for (var i7=0;i7<4;i7++) line(-r*0.3+i7*r*0.12,-r*0.2,-r*0.24+i7*r*0.12,-r*0.1,r*0.025,sp.stripe);
+    } else if (k === "jellyfish") {
+      for (var i8=-2;i8<=2;i8++) line(r*(i8*0.12),-r*0.25,r*(i8*0.1),r*0.1,r*0.025,sp.stripe);
+    } else if (k === "octopus" || k === "squid" || k === "kraken") {
+      [-1,1].forEach(function(side){ for (var i9=0;i9<4;i9++)
+        circ(-r*0.18-i9*r*0.13, side*(r*0.3+i9*r*0.025), r*0.025, sp.belly); });
+    } else if (k === "seal") {
+      ell(r*0.42,r*0.15,r*0.31,r*0.14,0,sp.belly);
+      line(r*0.7,r*0.02,r*0.9,-r*0.02,r*0.018,sp.fin);
+      line(r*0.7,r*0.08,r*0.9,r*0.13,r*0.018,sp.fin);
+    } else if (k === "puffer") {
+      circ(-r*0.18,-r*0.1,r*0.035,sp.stripe); circ(r*0.05,r*0.16,r*0.035,sp.stripe);
+      circ(-r*0.3,r*0.12,r*0.035,sp.stripe);
+    } else if (k === "clown") {
+      for (var i10=0;i10<4;i10++){ var x10=-r*0.28+i10*r*0.13;
+        line(x10,-r*0.2,x10+r*0.05,-r*0.08,r*0.018,sp.fin); }
+    }
+    c.restore();
+  }
   if (false && (kind === "fish" || kind === "shark" || kind === "angler") && window.drawFish) { /* chunky original preferred by misha; realistic side-profile disabled */
     /* DeepSeek fish-render-v2: procedural noise scales, normal-map-like
        shading, wet specular (roughness), SSS translucent fins, rim light,
@@ -3204,11 +3278,105 @@ function drawAnimalChunky(c, a, t) {
     eyes(r*1.5,r*0.3,r*0.12); mouth(r*2.2,r*0.52,true);
     c.fillStyle="#fff";
     [-0.28,0,0.28].forEach(function(f){tri(r*2.18,r*f-r*0.07,r*2.18,r*f+r*0.07,r*1.95,r*f,"#ffffff");});
+
+  } else if (kind === "armadillo") {
+    c.save(); c.scale(1.45, 1.45);
+    line(-r*0.68, r*0.08, -r*1.05, r*(0.13+wag*0.08), r*0.16, sp.fin);
+    circ(-r*1.04, r*(0.13+wag*0.08), r*0.12, sp.body);
+    legSide(-r*0.42,-1,r*0.55,r*0.32,sp.fin,0); legSide(-r*0.42,1,r*0.55,r*0.32,sp.fin,3.1);
+    legSide(r*0.35,-1,r*0.55,r*0.3,sp.fin,1.6); legSide(r*0.35,1,r*0.55,r*0.3,sp.fin,4.7);
+    block(r*1.35, r*0.83, r*0.22, sp.body);
+    ell(r*0.69,-r*0.02,r*0.3,r*0.27,0,sp.body);
+    tri(r*0.82,-r*0.16, r*1.18,-r*0.08, r*0.84,r*0.13, sp.belly);
+    circ(r*0.56,-r*0.29,r*0.11,sp.fin); circ(r*0.56,r*0.25,r*0.11,sp.fin);
+    clipBlock(r*1.2, r*0.76, r*0.2);
+    for (var ai=-2; ai<=2; ai++) line(r*(ai*0.19-0.05),-r*0.34, r*(ai*0.19-0.05),r*0.34, r*0.055, sp.stripe);
+    c.restore();
+    eyes(r*0.8, r*0.16, r*0.07); mouth(r*1.1, r*0.3, false);
+    c.restore();
+  } else if (kind === "goat") {
+    c.save(); c.scale(1.45, 1.45);
+    line(-r*0.66,-r*0.02, -r*0.91,-r*(0.2+wag*0.06), r*0.12, sp.fin);
+    legSide(-r*0.4,-1,r*0.55,r*0.42,sp.fin,0); legSide(-r*0.4,1,r*0.55,r*0.42,sp.fin,3.1);
+    legSide(r*0.38,-1,r*0.55,r*0.39,sp.fin,1.6); legSide(r*0.38,1,r*0.55,r*0.39,sp.fin,4.7);
+    block(r*1.35, r*0.84, r*0.24, sp.body);
+    ell(r*0.62,-r*0.04,r*0.36,r*0.3,-0.08,sp.body);
+    ell(r*0.82,-r*0.13,r*0.28,r*0.26,0,sp.belly);
+    ell(r*1.02,-r*0.05,r*0.19,r*0.15,0,sp.belly);
+    line(r*0.65,-r*0.29, r*0.56,-r*0.52, r*0.1, sp.fin); line(r*0.56,-r*0.52, r*0.4,-r*0.58, r*0.08, sp.fin);
+    line(r*0.65,r*0.17, r*0.55,r*0.42, r*0.1, sp.fin); line(r*0.55,r*0.42, r*0.4,r*0.47, r*0.08, sp.fin);
+    tri(r*0.83,r*0.1, r*0.97,r*0.12, r*0.81,r*0.38, sp.fin);
+    eyes(r*0.88, r*0.18, r*0.07); mouth(r*1.16, r*0.28, false);
+    c.restore();
+  } else if (kind === "heron") {
+    c.save(); c.scale(1.45, 1.45);
+    line(-r*0.18,r*0.24, -r*0.25,r*(0.72+flap*0.06), r*0.075, sp.fin);
+    line(r*0.18,r*0.24, r*0.2,r*(0.7-flap*0.06), r*0.075, sp.fin);
+    tailFan(-r*0.5, r*0.5, r*0.45, sp.stripe);
+    wing(-1, r*0.35, r*0.62, r*0.3, sp.fin, sp.stripe);
+    wing(1, r*0.35, r*0.62, r*0.3, sp.fin, sp.stripe);
+    block(r*1.08, r*0.7, r*0.2, sp.body);
+    line(r*0.55,-r*0.08, r*0.7,-r*0.35, r*0.2, sp.body);
+    line(r*0.7,-r*0.35, r*0.94,-r*0.43, r*0.18, sp.body);
+    circ(r*0.95,-r*0.43,r*0.17,sp.body);
+    tri(r*1.03,-r*0.48, r*1.42,-r*0.43, r*1.04,-r*0.35, sp.fin);
+    line(r*0.67,-r*0.31, r*0.88,-r*0.39, r*0.07, sp.belly);
+    dotEye(r*0.99,-r*0.47,r*0.06); dotEye(r*0.99,-r*0.36,r*0.06);
+    c.restore();
+  } else if (kind === "sloth") {
+    c.save(); c.scale(1.45, 1.45);
+    line(-r*0.65,r*0.08, -r*0.94,r*(0.18+wag*0.05), r*0.11, sp.fin);
+    legSide(-r*0.42,-1,r*0.58,r*0.46,sp.body,0); legSide(-r*0.42,1,r*0.58,r*0.46,sp.body,3.1);
+    legSide(r*0.38,-1,r*0.58,r*0.44,sp.body,1.6); legSide(r*0.38,1,r*0.58,r*0.44,sp.body,4.7);
+    block(r*1.32, r*0.9, r*0.28, sp.body);
+    circ(r*0.7,-r*0.12,r*0.27,sp.body);
+    ell(r*0.83,-r*0.11,r*0.17,r*0.18,0,sp.belly);
+    ell(r*0.9,-r*0.13,r*0.11,r*0.1,0,sp.fin);
+    circ(r*1.02,-r*0.02,r*0.06,sp.fin);
+    tri(-r*0.2,-r*0.38, -r*0.05,-r*0.49, r*0.02,-r*0.34, sp.stripe);
+    tri(-r*0.55,r*0.12, -r*0.68,r*0.24, -r*0.48,r*0.3, sp.stripe);
+    eyes(r*0.88, r*0.14, r*0.06);
+    c.restore();
+  } else if (kind === "manta") {
+    c.save(); c.scale(1.45, 1.45);
+    line(-r*0.72,0, -r*1.3,r*(0.04+wag*0.1), r*0.055, sp.fin);
+    tri(r*0.05,-r*0.12, -r*0.42,-r*(0.72+flap*0.12), r*0.36,-r*0.35, sp.body);
+    tri(r*0.05,r*0.12, -r*0.42,r*(0.72+flap*0.12), r*0.36,r*0.35, sp.body);
+    tri(-r*0.35,-r*0.48, -r*0.8,-r*(0.82+flap*0.12), -r*0.55,-r*0.2, sp.fin);
+    tri(-r*0.35,r*0.48, -r*0.8,r*(0.82+flap*0.12), -r*0.55,r*0.2, sp.fin);
+    ell(-r*0.08,0,r*0.76,r*0.43,0,sp.body);
+    ell(r*0.13,0,r*0.39,r*0.25,0,sp.belly);
+    ell(r*0.53,-r*0.19,r*0.18,r*0.17,0,sp.body); ell(r*0.53,r*0.19,r*0.18,r*0.17,0,sp.body);
+    tri(r*0.57,-r*0.25, r*0.86,-r*0.43, r*0.73,-r*0.09, sp.fin);
+    tri(r*0.57,r*0.25, r*0.86,r*0.43, r*0.73,r*0.09, sp.fin);
+    circ(-r*0.2,-r*0.2,r*0.06,sp.stripe); circ(-r*0.2,r*0.2,r*0.06,sp.stripe);
+    circ(-r*0.45,-r*0.35,r*0.05,sp.stripe); circ(-r*0.45,r*0.35,r*0.05,sp.stripe);
+    eyes(r*0.55, r*0.22, r*0.07); mouth(r*0.78, r*0.3, false);
+    c.restore();
+  } else if (kind === "lantern") {
+    c.save(); c.scale(1.45, 1.45);
+    tailFan(-r*0.66, r*0.55, r*0.4, sp.fin);
+    sideFin(-r*0.2,-1,r*0.4,sp.fin,false); sideFin(-r*0.2,1,r*0.4,sp.fin,false);
+    sideFin(r*0.25,-1,r*0.4,sp.fin,false); sideFin(r*0.25,1,r*0.4,sp.fin,false);
+    block(r*1.3, r*0.8, r*0.24, sp.body);
+    ell(r*0.48,0,r*0.39,r*0.39,0,sp.body);
+    ell(r*0.73,r*0.2,r*0.25,r*0.17,0,sp.fin);
+    line(r*0.46,-r*0.3, r*(0.62+wag*0.03),-r*0.66, r*0.055, sp.stripe);
+    var lg2=c.createRadialGradient(r*0.62,-r*0.69,1,r*0.62,-r*0.69,r*0.3);
+    lg2.addColorStop(0,"rgba(150,245,235,.45)"); lg2.addColorStop(1,"rgba(150,245,235,0)");
+    c.fillStyle=lg2; c.beginPath(); c.arc(r*0.62,-r*0.69,r*0.3,0,6.29); c.fill();
+    circ(r*(0.62+wag*0.03),-r*0.69,r*0.105,sp.stripe);
+    circ(r*(0.62+wag*0.03),-r*0.69,r*0.045,sp.belly);
+    [[-0.15,-0.19],[0.06,-0.25],[0.26,-0.18],[-0.13,0.18],[0.12,0.23]].forEach(function(q){ circ(r*q[0],r*q[1],r*0.055,sp.stripe); });
+    line(r*0.25,-r*0.12, r*0.3,r*0.13, r*0.045, sp.fin);
+    eyes(r*0.68, r*0.18, r*0.08); mouth(r*0.92, r*0.34, true);
+    c.restore();
   } else {
     block(r * 1.9, r * 1.5, r * 0.55, sp.body);
     eyes(r * 0.6, r * 0.34);
     mouth(r * 0.88, r * 0.42, false);
   }
+  drawSpeciesDetail(c, a, sp, r, t);
   c.restore();
 }
 /* PIXEL ART (stilul ales de misha, 2026-12-27): animalul chunky aprobat
@@ -3219,6 +3387,7 @@ function drawAnimalChunky(c, a, t) {
    maxime ale desenului (coadă dragon -3.35r, aripi ±2.9r). */
 var _pixelCanvas = null;
 function drawAnimal(c, a, t) {
+  animFish(a);
   var r = a.r || 20;
   var LW = 160, LH = 142;                 /* grila logică de pixeli (mai fină: detalii vizibile, tot pixel art) */
   var boxW = r * 6.6, boxH = r * 5.9;   /* cutia în unități de joc */
@@ -3241,6 +3410,7 @@ function drawAnimal(c, a, t) {
   c.save();
   c.rotate(savedAngle || 0);
   if (Math.cos(savedAngle || 0) < 0) c.scale(1, -1);
+  if (a.inWater && a._stretch) c.scale(1 + a._stretch*0.14, 1/(1 + a._stretch*0.14));
   c.imageSmoothingEnabled = false;
   c.drawImage(pc, cxOff - boxW / 2, -boxH / 2, boxW, boxH);
   c.restore();
@@ -3309,6 +3479,213 @@ function waterColorAt(y, x) {
   return c;
 }
 function rgb(c, a) { return "rgba(" + Math.round(c[0]) + "," + Math.round(c[1]) + "," + Math.round(c[2]) + "," + (a === undefined ? 1 : a) + ")"; }
+
+
+/* ===== Water FX + meat drops + danger arrows + swim anim (Claude 2026-12-28,
+   adapted to real hooks: drawWorld/update/killAnimal/drawAnimal; chunky
+   pixel animals unchanged, LOW/trail renamed, wrapper replaced by in-draw
+   stretch because drawAnimal is called already translated) ===== */
+var APEX_LOW = (typeof matchMedia !== "undefined") && matchMedia("(pointer:coarse)").matches;
+function _nowS() { return performance.now() / 1000; }
+function _hh(n) { var s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); }
+function _mkC(w, h) { var c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
+var causticTile = (function () {
+  var N = 128, c = _mkC(N, N), g = c.getContext("2d"), im = g.createImageData(N, N), k = Math.PI * 2 / N;
+  for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) {
+    var X = x * k, Y = y * k;
+    var f = Math.sin(X*2 + Math.sin(Y*3)) + Math.sin(Y*2 + Math.sin(X*2)) + Math.sin((X+Y)*3 + Math.sin(X));
+    var idx = (y*N + x) * 4, a = Math.pow(Math.max(0, 1 - Math.abs(f)), 3) * 255;
+    im.data[idx] = 170; im.data[idx+1] = 240; im.data[idx+2] = 255; im.data[idx+3] = a;
+  }
+  g.putImageData(im, 0, 0); return c;
+})();
+var raySprite = (function () {
+  var c = _mkC(64, 512), g = c.getContext("2d");
+  for (var i = 0; i < 32; i++) {
+    var gr = g.createLinearGradient(0, 0, 0, 512);
+    gr.addColorStop(0, "rgba(200,245,255,.06)"); gr.addColorStop(1, "rgba(200,245,255,0)");
+    g.fillStyle = gr; g.fillRect(i, 0, 64 - i*2, 512);
+  }
+  return c;
+})();
+var causticPat = null;
+function surfY(x, T) { return WATER_Y + Math.sin(x*0.012 + T*1.6)*5 + Math.sin(x*0.031 - T*2.3)*2.5; }
+function drawWaterFX(ctx, v, t) {
+  var T = _nowS(), top = Math.max(v.y0, WATER_Y), w = v.x1 - v.x0;
+  if (v.y1 <= top) return;
+  ctx.save();
+  var g = ctx.createLinearGradient(0, WATER_Y, 0, 9800);
+  [[0,"rgba(90,190,220,0)"],[0.12,"rgba(30,110,160,.10)"],[0.16,"rgba(20,80,130,.06)"],
+   [0.3,"rgba(8,40,80,.22)"],[0.6,"rgba(2,10,30,.55)"],[1,"rgba(0,0,8,.82)"]]
+    .forEach(function (s) { g.addColorStop(s[0], s[1]); });
+  ctx.fillStyle = g; ctx.fillRect(v.x0, top, w, v.y1 - top);
+  ctx.globalCompositeOperation = "lighter";
+  if (!causticPat) causticPat = ctx.createPattern(causticTile, "repeat");
+  var DEPTH = 900, BANDS = 6;
+  var layers = APEX_LOW ? [[2.2, 14, 6]] : [[2.2, 14, 6], [3.4, -9, 11]];
+  ctx.fillStyle = causticPat;
+  layers.forEach(function (L) {
+    var s = L[0], ox = (T*L[1]) % (128*s), oy = (T*L[2]) % (128*s);
+    for (var i = 0; i < BANDS; i++) {
+      var a = Math.max(v.y0, WATER_Y + i*DEPTH/BANDS), b = Math.min(v.y1, WATER_Y + (i+1)*DEPTH/BANDS);
+      if (b <= a) continue;
+      ctx.save(); ctx.translate(ox, oy); ctx.scale(s, s);
+      ctx.globalAlpha = 0.16 * Math.pow(1 - i/BANDS, 1.6);
+      ctx.fillRect((v.x0-ox)/s, (a-oy)/s, w/s, (b-a)/s);
+      ctx.restore();
+    }
+  });
+  if (v.y0 < WATER_Y + 1100) {
+    var STEP = APEX_LOW ? 620 : 380;
+    for (var i2 = Math.floor((v.x0-500)/STEP); i2*STEP < v.x1+500; i2++) {
+      ctx.save();
+      ctx.translate(i2*STEP + _hh(i2)*200 + Math.sin(T*0.35+i2)*40, WATER_Y);
+      ctx.transform(1, 0, 0.28 + Math.sin(T*0.5 + i2*2)*0.08, 1, 0, 0);
+      ctx.globalAlpha = 0.55 + 0.45*Math.sin(T*0.8 + i2*1.7);
+      ctx.drawImage(raySprite, 0, 0, 60 + _hh(i2+9)*130, 600 + _hh(i2+3)*500);
+      ctx.restore();
+    }
+  }
+  ctx.restore();
+}
+var swimTrail = [];
+function drawSurfaceFX(ctx, v, t) {
+  var T = _nowS(), STEP = APEX_LOW ? 28 : 16, x0 = Math.floor(v.x0/STEP)*STEP;
+  ctx.save();
+  if (v.y1 > WATER_Y) {
+    ctx.globalCompositeOperation = "lighter";
+    ctx.strokeStyle = "rgba(180,230,255,.07)"; ctx.lineWidth = 3; ctx.beginPath();
+    for (var i = 0, n = APEX_LOW ? 7 : 16; i < n; i++) {
+      var x = v.x0 + ((_hh(i)*v.vw + T*(12 + i%5*6)) % v.vw);
+      var y = Math.max(v.y0, WATER_Y+30) + _hh(i+50)*Math.min(v.vh, 600);
+      if (groundY(x) < y) continue;
+      ctx.moveTo(x, y); ctx.quadraticCurveTo(x+30, y + Math.sin(T*2+i)*7, x+70, y);
+    }
+    ctx.stroke();
+    ctx.globalCompositeOperation = "source-over";
+  }
+  if (v.y0 < WATER_Y+260 && v.y1 > WATER_Y-30) {
+    ctx.lineWidth = 3; ctx.strokeStyle = "rgba(225,250,255,.8)"; ctx.beginPath();
+    var pen = false;
+    for (var x2 = x0; x2 <= v.x1+STEP; x2 += STEP) {
+      if (groundY(x2) <= WATER_Y) { pen = false; continue; }
+      if (pen) ctx.lineTo(x2, surfY(x2, T)); else ctx.moveTo(x2, surfY(x2, T));
+      pen = true;
+    }
+    ctx.stroke();
+    ctx.fillStyle = "#eaffff";
+    for (var x3 = Math.floor(v.x0/40)*40; x3 < v.x1; x3 += 40) {
+      if (groundY(x3) <= WATER_Y+10) continue;
+      var k = Math.sin(T*3 + _hh(x3)*30);
+      if (k > 0.55) { ctx.globalAlpha = (k-0.55)*2; ctx.fillRect(x3 + _hh(x3+1)*30, surfY(x3, T)-3, 5, 3); }
+      ctx.globalAlpha = 0.12 + 0.08*k;
+      ctx.fillRect(x3 + Math.sin(T+x3)*8, WATER_Y + 12 + _hh(x3+2)*40, 18 + 10*k, 2);
+    }
+    ctx.strokeStyle = "#cff6ff"; ctx.lineWidth = 1.5;
+    for (var i3 = Math.floor(v.x0/150); i3*150 < v.x1; i3++) {
+      var p = (T*(0.12 + _hh(i3)*0.15) + _hh(i3+7)) % 1;
+      var bx = i3*150 + _hh(i3+2)*120 + Math.sin(T*3+i3)*5, by = WATER_Y + 220*(1-p) + 8;
+      if (groundY(bx) < by) continue;
+      ctx.globalAlpha = 0.5*Math.min(1, p*4);
+      ctx.strokeRect(bx, by, 3 + _hh(i3+4)*3, 3 + _hh(i3+4)*3);
+    }
+  }
+  ctx.fillStyle = "#d8f8ff";
+  for (var i4 = swimTrail.length-1; i4 >= 0; i4--) {
+    var b = swimTrail[i4], age = T - b.born;
+    if (age > 0.8) { swimTrail.splice(i4, 1); continue; }
+    ctx.globalAlpha = 0.6*(1 - age/0.8);
+    ctx.fillRect(b.x, b.y - age*40, b.s, b.s);
+  }
+  ctx.restore();
+}
+/* swim animation state: burst stretch + phase + sprint bubble trail */
+function animFish(a) {
+  var T = _nowS(), dt = Math.min(0.05, T - (a._at || T)); a._at = T;
+  var sp = Math.hypot(a.vx||0, a.vy||0);
+  a._avg = lerp(a._avg === undefined ? sp : a._avg, sp, Math.min(1, dt*1.5));
+  var burst = clamp((sp - a._avg) / (a._avg + 40), 0, 1);
+  a._stretch = lerp(a._stretch || 0, burst, Math.min(1, dt*10));
+  a._swimPh = (a._swimPh || _hh(a.r)*6) + dt*(3 + Math.min(sp*0.035, 11));
+  if (a.inWater && burst > 0.25 && swimTrail.length < (APEX_LOW ? 25 : 70) && Math.random() < 0.5)
+    swimTrail.push({ x: a.x - (a.vx||0)/(sp||1)*a.r, y: a.y + (Math.random()-0.5)*a.r, born: T, s: 2+Math.random()*3 });
+}
+/* meat drops: XP chunks from kills (local per client, like food orbs) */
+var meat = [], MEAT_MAX = APEX_LOW ? 24 : 48;
+var meatSprite = (function () {
+  var map = ["..rrrr....",".rRRrrr...","rRrrrrrr..","rrrrrrrd..",".rrrrddww.","..ddd..www",".......w.w"];
+  var col = { r:"#d94a4a", R:"#ff8d7d", d:"#8f2430", w:"#f4efdc" }, c = _mkC(30, 21), g = c.getContext("2d");
+  map.forEach(function (row, y) { row.split("").forEach(function (ch, x) {
+    if (col[ch]) { g.fillStyle = col[ch]; g.fillRect(x*3, y*3, 3, 3); } }); });
+  return c;
+})();
+function spawnMeat(a) {
+  if (!a || performance.now() - (a._meatAt || -1e9) < 2000) return;
+  a._meatAt = performance.now();
+  var n = 1 + (a.r > 25 ? 1 : 0) + (a.r > 60 ? 1 : 0);
+  for (var i = 0; i < n; i++) {
+    if (meat.length >= MEAT_MAX) meat.shift();
+    meat.push({ x: a.x, y: a.y, vx: rand(-90, 90), vy: rand(-120, 20), r: clamp(a.r*0.3, 9, 24),
+      xp: Math.max(2, Math.round(a.r*0.4)), ph: Math.random()*6, life: 25 });
+  }
+}
+function updateMeat(dt) {
+  if (!player) return;
+  for (var i = meat.length-1; i >= 0; i--) {
+    var m = meat[i];
+    if ((m.life -= dt) <= 0) { meat.splice(i, 1); continue; }
+    var wet = m.y > WATER_Y, k = Math.pow(wet ? 0.12 : 0.7, dt);
+    m.vx *= k; m.vy = m.vy*k + (wet ? 45 : 600)*dt;
+    var d = Math.hypot(player.x - m.x, player.y - m.y);
+    if (!player.dead && d < player.r + 90) {
+      m.x += (player.x - m.x)*Math.min(1, dt*5); m.y += (player.y - m.y)*Math.min(1, dt*5);
+    }
+    m.x += m.vx*dt; m.y += m.vy*dt;
+    var floor = groundY(m.x) - m.r*0.5;
+    if (m.y > floor) { m.y = floor; m.vy = 0; m.vx *= 0.8; }
+    if (!player.dead && d < player.r + m.r) {
+      heal(player.maxHp * 0.04); player.mouth = 1;
+      gainXp(m.xp, m.x, m.y, "MEAT"); meat.splice(i, 1); continue;
+    }
+    for (var bi = 0; bi < bots.length; bi++) {
+      var b = bots[bi];
+      if (!b.dead && Math.hypot(b.x - m.x, b.y - m.y) < b.r + m.r) {
+        b.xp = (b.xp || 0) + m.xp; meat.splice(i, 1); break;
+      }
+    }
+  }
+}
+function drawMeat(v, t) {
+  var T = _nowS(); ctx.save(); ctx.imageSmoothingEnabled = false;
+  for (var i = 0; i < meat.length; i++) {
+    var m = meat[i];
+    if (m.x < v.x0-30 || m.x > v.x1+30 || m.y < v.y0-30 || m.y > v.y1+30) continue;
+    if (m.life < 4 && Math.sin(T*14) < 0) continue;
+    var w = m.r*2, h = w*0.7;
+    ctx.drawImage(meatSprite, m.x - w/2, m.y - h/2 + Math.sin(T*2.5 + m.ph)*3, w, h);
+  }
+  ctx.restore();
+}
+/* off-screen danger arrows (screen space, after world restore) */
+function drawDanger(v) {
+  if (!player || player.dead || gameState !== "playing") return;
+  var list = [];
+  bots.concat(prey, landAnimals, birds).forEach(function (a) {
+    if (a.dead || a.r <= player.r * 1.12) return;
+    if (a.x >= v.x0 && a.x <= v.x1 && a.y >= v.y0 && a.y <= v.y1) return;
+    var d = Math.hypot(a.x-player.x, a.y-player.y);
+    if (d < v.vw*1.6) list.push({ a: a, d: d });
+  });
+  list.sort(function (p, q) { return p.d - q.d; });
+  list.slice(0, 4).forEach(function (o) {
+    var dx = o.a.x - (v.x0+v.x1)/2, dy = o.a.y - (v.y0+v.y1)/2;
+    var k = Math.min((W/2-28)/Math.abs(dx || 1), (H/2-28)/Math.abs(dy || 1));
+    ctx.save(); ctx.translate(W/2 + dx*k, H/2 + dy*k); ctx.rotate(Math.atan2(dy, dx));
+    ctx.globalAlpha = clamp(1.3 - o.d/(v.vw*1.6), 0.35, 1); ctx.fillStyle = "#ff4d4d";
+    ctx.beginPath(); ctx.moveTo(16, 0); ctx.lineTo(-10, -11); ctx.lineTo(-4, 0); ctx.lineTo(-10, 11); ctx.fill();
+    ctx.restore();
+  });
+}
 
 function drawWorld(t) {
   var v = viewRect();
@@ -3482,6 +3859,7 @@ function drawWorld(t) {
     ctx.globalAlpha = 1;
   }
 
+  drawWaterFX(ctx, v, t);
   drawTerrain(v, t);
   drawTunnels(v, t);
   drawDecor(v, t);
@@ -3557,6 +3935,7 @@ function drawWorld(t) {
     ctx.beginPath(); ctx.arc(f.x - f.r * 0.55, f.y + bob - f.r * 0.35, f.r * 0.24, 0, 6.29); ctx.fill();
   });
 
+  drawMeat(v, t);
   /* ---- animale (cele mari în spate) ---- */
   var all = [];
   prey.forEach(function (a) { if (!a.dead) all.push(a); });
@@ -3614,6 +3993,7 @@ function drawWorld(t) {
     ctx.beginPath(); ctx.arc(player.x, player.y, 340, 0, 6.29); ctx.fill();
     ctx.restore();
   }
+  drawSurfaceFX(ctx, v, t);
   drawKelpForest(v, t, true);
 
   /* nume + viață deasupra animalelor cu nume (boți + jucător) */
@@ -3655,6 +4035,7 @@ function drawWorld(t) {
     vg.addColorStop(0, "rgba(0,0,20,0)"); vg.addColorStop(1, "rgba(0,0,25," + dark + ")");
     ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
   }
+  drawDanger(v);
   if (gameState === "playing" && player) drawMarkers(t);
 }
 
@@ -4314,18 +4695,430 @@ function drawTunnels(v, t) {
  * placement, density (declutter -70% plants) and gameplay are unchanged.
  * Live copy is inlined in index.html before drawDecor. */
 var _pdCache = {};
+/* Algae/decor painters + night (DeepSeek 2026-12-28, adapted: shade() takes -1..1 here, rock outline color inlined, same sprite sizes/cache) */
+function _pdHex(v, fallback) {
+  return (typeof v === 'string' && v.charAt(0) === '#') ? v : fallback;
+}
+
+function _pdBlob(c, cx, cy, rx, ry, col) {
+  for (let y = -ry; y <= ry; y++) {
+    const hw = Math.floor(rx * Math.sqrt(Math.max(0, 1 - (y * y) / (ry * ry))));
+    if (hw > 0) _pdPx(c, cx - hw, cy + y, hw * 2 + 1, 1, col);
+  }
+}
+
+/* ---------- kelp 40x72 ---------- */
+function _paintKelp(c, variant) {
+  const v = (typeof variant === 'number' && isFinite(variant)) ? ((variant | 0) % 4 + 4) % 4 : 0;
+  const PAL = [
+    { d:'#173a26', m:'#245a33', l:'#3f8a48', e:'#7cc45e', mid:'#2f7440', b:'#d9c04a', bh:'#f2e88a', r:'#3a2a1c', rh:'#6a4a2e' },
+    { d:'#12382e', m:'#1f5c46', l:'#398a66', e:'#74c98f', mid:'#2a7358', b:'#cfe06a', bh:'#eef7a6', r:'#33261e', rh:'#5e4630' },
+    { d:'#26361a', m:'#3d5e26', l:'#6a9435', e:'#a6cf56', mid:'#507a2e', b:'#e0b84a', bh:'#f7e48c', r:'#3d2a1a', rh:'#70502e' },
+    { d:'#1a3a32', m:'#28604f', l:'#479478', e:'#84d7ae', mid:'#347564', b:'#d0d86a', bh:'#f0f6a0', r:'#352a20', rh:'#634832' }
+  ];
+  const P = PAL[v];
+  const scx = (y) => 20 + Math.round(Math.sin((y - 5) * 0.085) * 1.4);
+
+  // holdfast roots
+  _pdPx(c, 19, 65, 3, 5, P.r);
+  for (let i = 0; i < 5; i++) {
+    _pdPx(c, 18 - i, 67 + i, 2, 1, P.r);
+    _pdPx(c, 21 + i, 67 + i, 2, 1, P.r);
+  }
+  _pdPx(c, 18, 67, 1, 1, P.rh);
+  _pdPx(c, 22, 67, 1, 1, P.rh);
+  _pdPx(c, 15, 70, 2, 1, P.rh);
+  _pdPx(c, 24, 70, 2, 1, P.rh);
+
+  function blade(sx, sy, side, len, wmax, front, bladder) {
+    const rows = Math.max(4, Math.round(len * 0.6));
+    const colD = front ? P.d : shade(P.d, -0.1);
+    const colM = front ? P.m : shade(P.m, -0.08);
+    const colL = front ? P.l : shade(P.l, -0.1);
+    const colE = front ? P.e : shade(P.e, -0.12);
+    for (let r = 0; r < rows; r++) {
+      const t = r / (rows - 1 || 1);
+      const cy = sy - r;
+      if (cy < 2) break;
+      const cx = Math.round(sx + side * (t * len * 0.72 + Math.sin(t * Math.PI) * 1.2));
+      const hw = Math.max(0, Math.round((1 - t * 0.9) * wmax * 0.55));
+      if (hw <= 0) {
+        _pdPx(c, cx, cy, 2, 1, colE);
+        continue;
+      }
+      _pdPx(c, cx - hw - 1, cy, hw * 2 + 3, 1, colD);
+      _pdPx(c, cx - hw, cy, hw * 2 + 1, 1, colM);
+      _pdPx(c, cx, cy, 1, 1, colL);
+      const ex = side > 0 ? cx + hw : cx - hw;
+      _pdPx(c, ex, cy, 1, 1, (r % 3 === 0) ? colE : colL);
+      if (r > 1 && r % 3 === 0) {
+        const lx = side > 0 ? cx + hw + 1 : cx - hw - 1;
+        _pdPx(c, lx, cy, 1, 1, colE);
+      }
+      if (r === rows - 1) _pdPx(c, cx + side, cy, 1, 1, front ? P.e : colE);
+    }
+    if (bladder) {
+      const bx = Math.round(sx + side * 2) - 1;
+      const by = sy - 4;
+      _pdPx(c, bx, by, 3, 4, P.d);
+      _pdPx(c, bx + 1, by + 1, 1, 2, P.b);
+      _pdPx(c, bx + 1, by + 1, 1, 1, P.bh);
+      _pdPx(c, bx, by + 3, 3, 1, shade(P.d, -0.14));
+    }
+  }
+
+  // back layer blades
+  const back = [[-1, 58, 11, 4], [1, 44, 12, 4], [-1, 30, 10, 3], [1, 18, 9, 3]];
+  for (const b of back) blade(scx(b[1]), b[1], b[0], b[2], b[3], false, false);
+
+  // stipe
+  for (let y = 65; y >= 5; y--) {
+    const cx = scx(y);
+    _pdPx(c, cx - 1, y, 1, 1, P.mid);
+    _pdPx(c, cx, y, 1, 1, P.m);
+    _pdPx(c, cx + 1, y, 1, 1, P.d);
+    if (y % 6 === 0) _pdPx(c, cx - 1, y, 1, 1, P.l);
+  }
+
+  // front blades (some with air bladders)
+  const front = [
+    [1, 54, 12, 4, false],
+    [-1, 48, 11, 4, true],
+    [1, 41, 12, 5, false],
+    [-1, 34, 10, 4, true],
+    [1, 27, 11, 4, false],
+    [-1, 20, 9, 3, true],
+    [1, 12, 9, 3, false]
+  ];
+  for (const b of front) blade(scx(b[1]), b[1], b[0], b[2], b[3], true, b[4]);
+}
+
+/* ---------- seaweed 40x56 ---------- */
+function _paintSeaweed(c, variant) {
+  const v = (typeof variant === 'number' && isFinite(variant)) ? ((variant | 0) % 4 + 4) % 4 : 0;
+  const PAL = [
+    { d:'#143a30', m:'#1f6048', l:'#37906a', e:'#78d0a0', b:'#c8e06a', bh:'#eef7a6', r:'#33261e', rh:'#5e4630' },
+    { d:'#3a1a24', m:'#642a38', l:'#9a4250', e:'#d67a7a', b:'#e0a04a', bh:'#f8dc8a', r:'#2e1c18', rh:'#5a3a2a' },
+    { d:'#2a3618', m:'#465c24', l:'#6f8e36', e:'#b2cf5a', b:'#e8c04a', bh:'#f8e898', r:'#3d2a1a', rh:'#70502e' },
+    { d:'#183a3e', m:'#26606a', l:'#40949a', e:'#80d8d0', b:'#d0e06a', bh:'#f0f6a0', r:'#352a20', rh:'#634832' }
+  ];
+  const P = PAL[v];
+
+  // holdfast
+  _pdPx(c, 19, 49, 3, 4, P.r);
+  for (let i = 0; i < 4; i++) {
+    _pdPx(c, 18 - i, 52 + i, 2, 1, P.r);
+    _pdPx(c, 21 + i, 52 + i, 2, 1, P.r);
+  }
+  _pdPx(c, 18, 52, 1, 1, P.rh);
+  _pdPx(c, 22, 52, 1, 1, P.rh);
+
+  const px = (x0, x1, bow, t) => Math.round(x0 + (x1 - x0) * t + Math.sin(t * Math.PI) * bow);
+  const py = (y0, y1, t) => Math.round(y0 + (y1 - y0) * t);
+
+  function stem(x0, y0, x1, y1, bow, cD, cM, cL) {
+    const steps = Math.max(4, Math.abs(y0 - y1));
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const x = px(x0, x1, bow, t);
+      const y = py(y0, y1, t);
+      _pdPx(c, x, y, 2, 1, cD);
+      _pdPx(c, x, y, 1, 1, (i % 5 === 0) ? cL : cM);
+    }
+  }
+
+  function frond(x, y, side, len, cD, cM, cL, cE, bladder) {
+    const rows = Math.max(3, Math.round(len * 0.75));
+    for (let r = 0; r < rows; r++) {
+      const t = r / (rows - 1 || 1);
+      const cy = y - r;
+      if (cy < 2) break;
+      const cx = Math.round(x + side * (r * 0.85 + Math.sin(t * Math.PI) * 0.8));
+      const hw = Math.round((1 - t * 0.85) * 1.25);
+      if (hw <= 0) {
+        _pdPx(c, cx, cy, 1, 1, cE);
+        continue;
+      }
+      _pdPx(c, cx - hw - 1, cy, hw * 2 + 3, 1, cD);
+      _pdPx(c, cx - hw, cy, hw * 2 + 1, 1, cM);
+      const ex = side > 0 ? cx + hw : cx - hw;
+      _pdPx(c, ex, cy, 1, 1, (r % 2 === 0) ? cE : cL);
+      _pdPx(c, cx, cy, 1, 1, cL);
+      if (r > 0 && r % 2 === 0) {
+        const lx = side > 0 ? cx + hw + 1 : cx - hw - 1;
+        _pdPx(c, lx, cy, 1, 1, cE);
+      }
+    }
+    if (bladder) {
+      const bx = Math.round(x + side * 2);
+      const by = y - 3;
+      _pdPx(c, bx, by, 2, 3, cD);
+      _pdPx(c, bx, by + 1, 1, 1, P.b);
+      _pdPx(c, bx + 1, by + 1, 1, 1, P.bh);
+    }
+  }
+
+  const bD = shade(P.d, -0.08), bM = shade(P.m, -0.08), bL = shade(P.l, -0.1), bE = shade(P.e, -0.12);
+
+  // back-left stem + fronds
+  stem(18, 51, 9, 22, 1.5, bD, bM, bL);
+  const lt = [0.2, 0.42, 0.64, 0.84], ls = [-1, 1, -1, -1], ll = [8, 6, 7, 6];
+  for (let i = 0; i < lt.length; i++) {
+    frond(px(18, 9, 1.5, lt[i]), py(51, 22, lt[i]), ls[i], ll[i], bD, bM, bL, bE, i === 1);
+  }
+
+  // back-right stem + fronds
+  stem(22, 51, 31, 17, -1.5, bD, bM, bL);
+  const rt = [0.22, 0.44, 0.66, 0.86], rs = [1, -1, 1, 1], rl = [8, 6, 7, 5];
+  for (let i = 0; i < rt.length; i++) {
+    frond(px(22, 31, -1.5, rt[i]), py(51, 17, rt[i]), rs[i], rl[i], bD, bM, bL, bE, i === 2);
+  }
+
+  // center stem + fronds
+  stem(20, 51, 20, 7, 1.5, P.d, P.m, P.l);
+  const ct = [0.16, 0.3, 0.44, 0.58, 0.72, 0.86];
+  const cs = [1, -1, 1, -1, 1, -1];
+  const cl = [8, 7, 8, 7, 6, 5];
+  for (let i = 0; i < ct.length; i++) {
+    frond(px(20, 20, 1.5, ct[i]), py(51, 7, ct[i]), cs[i], cl[i], P.d, P.m, P.l, P.e, i === 1 || i === 4);
+  }
+}
+
+/* ---------- rock 40x32 ---------- */
+function _paintRock(c, variant) {
+  const base = _pdHex(variant, '#7c8290');
+  const light = shade(base, 0.2), hi = shade(base, 0.36);
+  const midD = shade(base, -0.08), loD = shade(base, -0.15);
+  const deep = shade(base, -0.42);
+
+  const rows = [
+    [7,16,23],[8,13,26],[9,11,28],[10,10,29],[11,9,30],[12,8,31],[13,7,32],
+    [14,6,33],[15,6,34],[16,5,34],[17,5,35],[18,5,35],[19,4,35],[20,4,36],
+    [21,4,36],[22,4,36],[23,4,36],[24,4,36],[25,4,36],[26,4,36],[27,4,36],
+    [28,4,36],[29,4,36],[30,5,35],[31,6,34]
+  ];
+
+  for (const r of rows) {
+    const y = r[0], xL = r[1], xR = r[2], w = xR - xL + 1;
+    _pdPx(c, xL, y, w, 1, base);
+    if (y >= 8 && y <= 16) _pdPx(c, xL, y, Math.max(1, Math.floor(w * 0.42)), 1, light);
+    if (y >= 10 && y <= 15) _pdPx(c, xL + 1, y, Math.max(1, Math.floor(w * 0.2)), 1, hi);
+    if (y >= 9 && y <= 13) _pdPx(c, xR - Math.floor(w * 0.28), y, Math.floor(w * 0.28) + 1, 1, midD);
+    if (y >= 25) _pdPx(c, xL, y, w, 1, loD);
+    else if (y >= 22) _pdPx(c, xR - Math.floor(w * 0.35), y, Math.floor(w * 0.35) + 1, 1, midD);
+  }
+
+  // cracks
+  const crk1 = [[21,13],[22,15],[21,17],[23,19],[22,21],[24,23],[25,25],[24,27],[26,29]];
+  for (const p of crk1) _pdPx(c, p[0], p[1], 1, 2, '#241726');
+  const crk2 = [[14,20],[15,22],[14,24],[16,26]];
+  for (const p of crk2) _pdPx(c, p[0], p[1], 1, 1, deep);
+
+  // moss patches
+  _pdPx(c, 11, 10, 4, 2, '#3f6b32'); _pdPx(c, 12, 9, 2, 1, '#6fa04a');
+  _pdPx(c, 26, 12, 3, 2, '#3f6b32'); _pdPx(c, 27, 11, 1, 1, '#6fa04a');
+  _pdPx(c, 7, 19, 3, 2, '#3a6230'); _pdPx(c, 8, 18, 2, 1, '#5f9044');
+  _pdPx(c, 18, 17, 2, 2, '#3f6b32');
+  _pdPx(c, 29, 25, 3, 1, '#35592c');
+
+  // highlights
+  _pdPx(c, 14, 8, 2, 1, hi);
+  _pdPx(c, 10, 13, 1, 2, hi);
+  _pdPx(c, 7, 18, 2, 1, hi);
+  _pdPx(c, 21, 7, 2, 1, light);
+
+  // outline / base shadow
+  for (const r of rows) {
+    _pdPx(c, r[2], r[0], 1, 1, deep);
+    if (r[0] >= 26) _pdPx(c, r[1], r[0], 2, 1, deep);
+  }
+  _pdPx(c, 6, 31, 29, 1, deep);
+}
+
+/* ---------- tree 56x80 ---------- */
+function _paintTree(c, variant) {
+  const kind = (typeof variant === 'string') ? variant : '';
+  const pine = kind === 'pine';
+  const fruit = kind === 'fruit';
+
+  const tD = '#3e2716', tM = '#5e3d22', tL = '#7e5730', tHi = '#9c7040';
+
+  // trunk
+  for (let y = 79; y >= 46; y--) {
+    let hw = y >= 76 ? 5 : y >= 68 ? 4 : y >= 58 ? 3 : 2;
+    const xL = 28 - hw, w = hw * 2 + 1;
+    _pdPx(c, xL, y, w, 1, tD);
+    if (w > 2) _pdPx(c, xL + 1, y, w - 2, 1, tM);
+    if (w > 3) _pdPx(c, xL + 1, y, 1, 1, ((y * 7) % 5 === 0) ? tHi : tL);
+    if (y % 6 === 3) _pdPx(c, 27, y, 2, 1, tD);
+    if (y % 7 === 0) _pdPx(c, 29, y, 1, 1, tD);
+    if (y % 8 === 4) _pdPx(c, 26, y, 1, 1, tL);
+  }
+  // root flare
+  _pdPx(c, 21, 78, 3, 1, tD); _pdPx(c, 22, 79, 2, 1, tD);
+  _pdPx(c, 32, 78, 3, 1, tD); _pdPx(c, 32, 79, 2, 1, tD);
+
+  if (pine) {
+    const pD = '#1f3f26', pM = '#2c6434', pL = '#4c9a48', pE = '#7cc45e';
+    const tiers = [
+      { ay: 40, by: 72, hw: 23 },
+      { ay: 29, by: 60, hw: 20 },
+      { ay: 19, by: 48, hw: 17 },
+      { ay: 10, by: 36, hw: 13 },
+      { ay: 2,  by: 24, hw: 9 }
+    ];
+    for (let k = 0; k < tiers.length; k++) {
+      const tier = tiers[k];
+      for (let y = tier.ay; y <= tier.by; y++) {
+        const t = (y - tier.ay) / (tier.by - tier.ay || 1);
+        const hw = Math.max(0, Math.round(t * tier.hw));
+        if (y === tier.by) {
+          // jagged branch bottom
+          for (let x = -hw; x <= hw; x++) {
+            if (((x + 64) * 5 + k * 3) % 7 === 0) continue;
+            _pdPx(c, 28 + x, y, 1, 1, (x % 4 === 0) ? pE : pM);
+          }
+          for (let x = -hw + 3; x < hw - 2; x += 6) _pdPx(c, 28 + x, y + 1, 2, 1, pD);
+          continue;
+        }
+        _pdPx(c, 28 - hw, y, hw * 2 + 1, 1, pD);
+        if (hw > 1) _pdPx(c, 28 - hw + 1, y, Math.max(1, hw * 2 - 1), 1, pM);
+        if (hw > 2) _pdPx(c, 28 - hw + 1, y, Math.max(1, Math.floor(hw * 0.7)), 1, pL);
+        _pdPx(c, 28 + hw, y, 1, 1, pD);
+        if (hw > 2 && y % 4 === 0) _pdPx(c, 28 - hw + 1, y, 2, 1, pE);
+      }
+    }
+    return;
+  }
+
+  const cD = '#244a24', cM = '#336b2e', cL = '#4f9440', cE = '#7cc45a';
+  const blobs = [
+    [16, 54, 13, 10], [40, 55, 12, 9], [20, 40, 13, 11], [37, 39, 12, 10],
+    [28, 26, 13, 11], [28, 48, 13, 10], [11, 46, 8, 7], [45, 46, 8, 7], [28, 15, 9, 8]
+  ];
+  for (const b of blobs) _pdBlob(c, b[0], b[1], b[2], b[3], cD);
+  for (const b of blobs) _pdBlob(c, b[0] - 1, b[1] - 2, Math.max(2, b[2] - 2), Math.max(2, b[3] - 2), cM);
+  for (const b of blobs) _pdBlob(c, b[0] - 2, b[1] - 4, Math.max(1, b[2] - 4), Math.max(1, b[3] - 3), cL);
+
+  // leaf texture
+  const specks = [[14,48],[22,34],[31,30],[38,44],[26,58],[34,50],[19,44],[41,50],[29,20],[24,26],[45,42],[11,42],[33,58],[16,56]];
+  for (let i = 0; i < specks.length; i++) {
+    _pdPx(c, specks[i][0], specks[i][1], (i % 3 === 0) ? 2 : 1, 1, (i % 2 === 0) ? cE : cD);
+  }
+  _pdPx(c, 24, 12, 4, 2, cE);
+  _pdPx(c, 26, 10, 2, 2, cL);
+
+  if (fruit) {
+    const fcols = ['#d94a3a', '#e8a03a', '#cf3f4f'];
+    const fruits = [[15,47],[22,58],[33,57],[40,47],[24,34],[37,34],[29,24],[12,50],[44,51],[28,42]];
+    for (let i = 0; i < fruits.length; i++) {
+      const fx = fruits[i][0], fy = fruits[i][1];
+      const col = fcols[i % fcols.length];
+      _pdPx(c, fx - 1, fy - 1, 4, 4, '#4a1a16');
+      _pdPx(c, fx, fy, 2, 2, col);
+      _pdPx(c, fx, fy, 1, 1, '#ffd7a6');
+      _pdPx(c, fx + 1, fy + 1, 1, 1, shade(col, -0.28));
+    }
+  }
+}
+
+/* ---------- bush 40x32 ---------- */
+function _paintBush(c, variant) {
+  const berry = _pdHex(variant, '#d94a4a');
+  const bD = '#234a24', bM = '#336b2e', bL = '#4f9440', bE = '#7cc45a';
+
+  // stems
+  _pdPx(c, 17, 27, 2, 4, '#3a2a1c');
+  _pdPx(c, 21, 28, 2, 3, '#3a2a1c');
+  _pdPx(c, 14, 29, 2, 2, '#3a2a1c');
+  _pdPx(c, 25, 29, 2, 2, '#3a2a1c');
+
+  const blobs = [[10,22,7,6],[20,17,9,8],[30,22,7,6],[15,13,7,6],[25,12,7,6],[20,25,10,6]];
+  for (const b of blobs) _pdBlob(c, b[0], b[1], b[2], b[3], bD);
+  for (const b of blobs) _pdBlob(c, b[0] - 1, b[1] - 2, Math.max(2, b[2] - 2), Math.max(2, b[3] - 2), bM);
+  for (const b of blobs) _pdBlob(c, b[0] - 2, b[1] - 3, Math.max(1, b[2] - 4), Math.max(1, b[3] - 3), bL);
+
+  // leaf clusters
+  const sp = [[8,22],[13,12],[20,10],[27,10],[34,20],[24,26],[16,18],[30,16]];
+  for (let i = 0; i < sp.length; i++) {
+    _pdPx(c, sp[i][0], sp[i][1], (i % 3 === 0) ? 2 : 1, 1, (i % 2 === 0) ? bE : bD);
+  }
+
+  // berries
+  const berries = [[13,21],[24,18],[31,24],[19,27],[27,26],[17,14],[22,12],[34,18]];
+  for (const p of berries) {
+    const x = p[0], y = p[1];
+    _pdPx(c, x - 1, y - 1, 3, 3, '#4a1a1a');
+    _pdPx(c, x - 1, y - 1, 2, 2, berry);
+    _pdPx(c, x - 1, y - 1, 1, 1, '#ffe0b0');
+    _pdPx(c, x, y, 1, 1, shade(berry, -0.28));
+  }
+}
+
+/* ---------- grass 32x24 ---------- */
+function _paintGrass(c) {
+  // low base mound
+  _pdPx(c, 8, 22, 16, 1, '#24401e');
+  _pdPx(c, 5, 23, 22, 1, '#1e3519');
+
+  const pal = [
+    { d:'#21421e', m:'#2f5e26', l:'#4a8a35', e:'#7cc45a' },
+    { d:'#2a5222', m:'#3f7a30', l:'#63a844', e:'#95d064' },
+    { d:'#356626', m:'#4f9438', l:'#7cc050', e:'#b0e87a' }
+  ];
+  const blades = [
+    [6,12,-3,0],[9,17,2,1],[12,14,-1,2],[15,20,1,1],[18,16,-2,0],
+    [21,19,2,2],[24,13,-1,1],[27,11,3,0],[10,9,-2,2],[16,10,2,1],
+    [23,9,-2,0],[28,8,1,1],[19,22,0,1]
+  ];
+
+  for (let pass = 0; pass < 3; pass++) {
+    for (const b of blades) {
+      if (b[3] !== pass) continue;
+      const bx = b[0], h = b[1], lean = b[2], P = pal[b[3]];
+      for (let r = 0; r < h; r++) {
+        const t = r / (h - 1 || 1);
+        const cy = 23 - r;
+        if (cy < 0) break;
+        const cx = Math.round(bx + lean * t * t);
+        if (cx < 0 || cx > 31) continue;
+        if (r < h * 0.28) {
+          _pdPx(c, cx, cy, 2, 1, P.d);
+          _pdPx(c, cx, cy, 1, 1, P.m);
+        } else {
+          _pdPx(c, cx, cy, 1, 1, (r > h * 0.72) ? P.l : P.m);
+        }
+        if (r === h - 1) _pdPx(c, cx, cy, 1, 1, P.e);
+      }
+    }
+  }
+}
+
+function _pdSwayDx(t, ph, amp, period, f) {
+  const w = Math.PI * 2 / (period || 4.2);
+  const slow = Math.sin(t * w + ph);                        // slow current
+  const rip = Math.sin(t * w * 2.13 + ph * 1.73 + f * 4.4); // small ripple
+  return ((slow + rip * 0.26) * amp * f * f) | 0;           // base f=0 => 0
+}
+// In _pdBlitSway strip loop: const f = (strip + 0.5) / strips; // oriented base->tip
+
+
+
 function _pdPx(c, x, y, w, h, col) { c.fillStyle = col; c.fillRect(x, y, w, h); }
 function _pdSprite(kind, variant) {
   var key = kind + "|" + (variant || "");
   if (_pdCache[key]) return _pdCache[key];
   var O = "#241726", cv = document.createElement("canvas"), c;
   function size(w, h) { cv.width = w; cv.height = h; c = cv.getContext("2d"); c.imageSmoothingEnabled = false; }
-  if (kind === "grass") {
+  if (kind === "grass") { size(32, 24); _paintGrass(c);
+  } else if (kind === "grassOld") {
     size(32, 24);
     for (var i = 0; i < 3; i++) { var gx = 2 + i * 8, gh = 6 + i * 2;
       _pdPx(c, gx, 18 - gh, 5, gh, O); _pdPx(c, gx + 1, 19 - gh, 3, gh - 1, "#5f8a3a");
       _pdPx(c, gx + 1, 19 - gh, 3, 2, "#8ac04a"); _pdPx(c, gx + 1, 17, 3, 1, "#3d5a28"); }
-  } else if (kind === "kelp" || kind === "seaweed") {
+  } else if (kind === "kelp") { size(40, 72); _paintKelp(c, variant);
+  } else if (kind === "seaweed") { size(40, 56); _paintSeaweed(c, variant);
+  } else if (kind === "kelpOld" || kind === "seaweedOld") {
     /* Algae fix (DeepSeek, adapted): 5 tapered wavy strands, pointed tips,
        tiny holdfast only — no bars, no platform. Sway is applied per-strip
        in _pdBlitSway (slow, base fixed, tip moves most). */
@@ -4353,7 +5146,8 @@ function _pdSprite(kind, variant) {
       }
     });
     _pdPx(c, 15, baseY, 10, 2, O); _pdPx(c, 17, baseY, 6, 1, dark); /* tiny holdfast */
-  } else if (kind === "rock") {
+  } else if (kind === "rock") { size(40, 32); _paintRock(c, variant);
+  } else if (kind === "rockOld") {
     size(40, 32); var base = variant || "#7a766e";
     _pdPx(c, 4, 24, 32, 5, O); _pdPx(c, 8, 12, 24, 14, O); _pdPx(c, 13, 7, 15, 7, O);
     _pdPx(c, 5, 25, 30, 3, base); _pdPx(c, 9, 13, 22, 12, base); _pdPx(c, 14, 8, 13, 5, base);
@@ -4420,7 +5214,8 @@ function _pdSprite(kind, variant) {
     branch(13, 50, -Math.PI / 2 - 0.35, 15, 4, 1);
     branch(31, 50, -Math.PI / 2 + 0.35, 16, 4, 1);
     [[16,34],[25,26],[30,38],[20,18],[34,30]].forEach(function (pt) { _pdPx(c, pt[0], pt[1], 1, 1, "#ffffff"); });
-  } else if (kind === "tree") {
+  } else if (kind === "tree") { size(56, 80); _paintTree(c, variant);
+  } else if (kind === "treeOld") {
     size(56, 80);
     _pdPx(c, 24, 46, 9, 32, O); _pdPx(c, 26, 47, 5, 30, "#8a5a32"); _pdPx(c, 26, 47, 2, 30, "#c88a4a");
     [[16, 36, 24, 11], [11, 26, 34, 12], [14, 16, 28, 12], [19, 6, 18, 12]].forEach(function (L) {
@@ -4440,7 +5235,8 @@ function _pdSprite(kind, variant) {
     _pdPx(c, 5, 15, 3, 9, "#3da35d"); _pdPx(c, 5, 21, 8, 3, "#3da35d");
     _pdPx(c, 25, 12, 3, 10, "#3da35d"); _pdPx(c, 21, 19, 7, 3, "#3da35d");
     _pdPx(c, 14, 3, 5, 4, O); _pdPx(c, 15, 4, 3, 2, "#ff8fc7"); _pdPx(c, 16, 4, 1, 1, "#ffd54f");
-  } else if (kind === "bush" || kind === "flower" || kind === "mushroom" || kind === "shell" || kind === "snowTuft") {
+  } else if (kind === "bush") { size(40, 32); _paintBush(c, variant);
+  } else if (kind === "flower" || kind === "mushroom" || kind === "shell" || kind === "snowTuft") {
     size(40, 32);
     if (kind === "bush") { [[5, 13, 15, 16], [15, 8, 17, 21], [25, 14, 13, 15]].forEach(function (b) {
         _pdPx(c, b[0] - 1, b[1] - 1, b[2] + 2, b[3] + 2, O); });
@@ -4530,7 +5326,7 @@ function _pdBlitSway(kind, variant, x, y, w, h, alpha, t, ph, amp, period) {
     for (var i = strips - 1; i >= 0; i--) {
       var f = 1 - (i + 0.5) / strips; /* height fraction of strip centre */
       var idx = Math.round(f * steps);
-      var off = Math.round(sway * f * f);
+      var off = Math.round(_pdSwayDx(t, ph, amp || 7, period || 4.2, f));
       ctx.save();
       ctx.translate(Math.round(x + cx[idx] + off), Math.round(y + cy[idx]));
       ctx.rotate(_pdKelpTheta(rot, f));
@@ -4544,7 +5340,7 @@ function _pdBlitSway(kind, variant, x, y, w, h, alpha, t, ph, amp, period) {
   ctx.translate(x, y); ctx.rotate(rot); ctx.translate(-x, -y);
   for (var i = 0; i < strips; i++) {
     var fTop = 1 - i / strips; /* 1 at top strip, ~0 at base */
-    var off = Math.round(sway * fTop * fTop);
+    var off = Math.round(_pdSwayDx(t, ph, amp || 7, period || 4.2, fTop));
     ctx.drawImage(sp, 0, i * sh, sp.width, sh + 1,
       Math.round(x - w / 2 + off), Math.round(y - h + i * dh), Math.round(w), Math.ceil(dh) + 1);
   }
@@ -4558,7 +5354,7 @@ function drawKelpForest(v, t, foreground) {
     if (k.x < v.x0 - 180 || k.x > v.x1 + 180) return;
     var gy = groundY(k.x);
     if (gy < v.y0 - 60) return;
-    _pdBlitSway("kelp", "", k.x, gy + 6, 78 * k.w, k.h || 190, foreground ? 0.97 : 0.82, t, k.ph, 9, 4.6);
+    _pdBlitSway("kelp", idx % 4, k.x, gy + 6, 78 * k.w, k.h || 190, foreground ? 0.97 : 0.82, t, k.ph, 9, 4.6);
     _pdBlit("rock", "#5d6b5a", k.x, gy + 8, 54 * k.w, 26 * k.w, foreground ? 0.97 : 0.82, 0);
   });
 }
@@ -4568,7 +5364,7 @@ function drawDecor(v, t) {
     var base = rk.y > 2200 ? "#554a5e" : (rk.y < WATER_Y ? "#9aa7b4" : "#7e93a6");
     _pdBlit("rock", base, rk.x, rk.y + 4, rk.s * 2.5, rk.s * 2.0, 1, 0); });
   kelps.forEach(function (k) { if (!vis(k.x, k.y)) return;
-    _pdBlitSway(k.v ? "seaweed" : "kelp", "", k.x, k.y + 4, 84 * k.s, 132 * k.s, 1, t, k.ph, 8, 4.2); });
+    _pdBlitSway(k.v ? "seaweed" : "kelp", Math.floor(k.ph * 10) % 4, k.x, k.y + 4, 84 * k.s, 132 * k.s, 1, t, k.ph, 8, 4.2); });
   corals.forEach(function (co) { if (!vis(co.x, co.y)) return;
     _pdBlitSway("coral", co.c + "|" + co.c2, co.x, co.y + 4, 150 * co.s, 150 * co.s, 1, t, co.ph, 2, 8); });
   crystals.forEach(function (cr) { if (!vis(cr.x, cr.y)) return;
@@ -4577,7 +5373,7 @@ function drawDecor(v, t) {
     ctx.fillStyle = cr.c; ctx.beginPath(); ctx.arc(cr.x, cr.y - 52 * cr.s, 86 * cr.s, 0, 6.29); ctx.fill(); ctx.restore();
     _pdBlit("crystal", cr.c + "|" + (cr.seed||1), cr.x, cr.y, 150 * cr.s, 140 * cr.s, 1, 0); });
   reeds.forEach(function (rd) { if (!vis(rd.x, rd.y)) return;
-    _pdBlitSway("seaweed", "", rd.x, rd.y + 4, 104 * rd.s, 178 * rd.s, 1, t, rd.ph, 8, 4.2);
+    _pdBlitSway("seaweed", Math.floor(rd.ph * 10) % 4, rd.x, rd.y + 4, 104 * rd.s, 178 * rd.s, 1, t, rd.ph, 8, 4.2);
     _pdBlit("grass", "", rd.x + 26 * rd.s, rd.y + 4, 72 * rd.s, 54 * rd.s, 1, 0); });
   icebergs.forEach(function (ib) { if (!vis(ib.x, WATER_Y, 360)) return;
     var bob = Math.round(Math.sin(t * 0.9 + ib.ph)) * 4;
@@ -5419,6 +6215,7 @@ function damagePlayer(amount, attacker) {
 }
 function killAnimal(a, attacker) {
   if (a.dead) return;
+  spawnMeat(a);
   a.dead = true; a.bleedT = 0; a.bleedBy = null;
   a.respawnT = SPECIES[a.species].fly ? rand(14, 26) : rand(16, 30);
   burst(a.x, a.y, 30, SPECIES[a.species].body, 280, 6);
@@ -5853,6 +6650,7 @@ function respawnAnimal(a, list) {
 }
 /* ---------------- actualizare joc ---------------- */
 function update(dt) {
+  updateMeat(dt);
   frameCount++;
   buildAiIndex();
   /* decor animat mereu (și în meniu, lumea trăiește în spate) */
@@ -7073,7 +7871,8 @@ requestAnimationFrame(frame);
       setStatus('connecting', 'Joining...');
       try {
         ws.send(JSON.stringify({
-          type: 'join',
+          type: 'join', proto: 2,
+          resume: (function () { try { return sessionStorage.getItem('apexResume') || ''; } catch (e) { return ''; } })(),
           name: MP.name || ('Fish' + Math.floor(Math.random() * 9000 + 1000)),
           x: A.px(), y: A.py(),
           species: A.pspecies(), tier: A.ptier(),
@@ -7140,6 +7939,12 @@ requestAnimationFrame(frame);
         MP.lastHumanCountChange = Date.now();
         MP.pendingHumanCount = null;
         setStatus('online', `Online · ${MP.humanCount} human${MP.humanCount !== 1 ? 's' : ''} + ${getBotCount()} bots`);
+        try { if (msg.resume) sessionStorage.setItem('apexResume', msg.resume); } catch (e) {}
+        if (msg.resumed && window.player) {
+          player.x = msg.spawn.x; player.y = msg.spawn.y;
+          if (window.cam) { cam.x = msg.spawn.x; cam.y = msg.spawn.y; }
+          if (window.toast) toast('Reconnected — same life!');
+        }
         if (window.SOCIAL) SOCIAL.onWelcome(msg);
         startSendLoop();
         buildLeaderboard();
@@ -7275,7 +8080,7 @@ requestAnimationFrame(frame);
     if (!p) return;
     try {
       MP.ws.send(JSON.stringify({
-        type: 'state',
+        type: 'state', lifeXp: (p && typeof p.xp === 'number') ? p.xp : 0,
         x: A.px(), y: A.py(),
         vx: A.pvx(), vy: A.pvy(),
         angle: (p && typeof p.angle === 'number') ? p.angle : Math.atan2(A.pvy(), A.pvx()),
@@ -8209,6 +9014,229 @@ setTimeout(refresh,300);
   }
   renderPanel();
 
+  // ---- Night overlay (DeepSeek 2026-12-28, adapted) + pill ----
+function _mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+let _NIGHT = null;
+function _nightInit() {
+  if (_NIGHT) return _NIGHT;
+
+  const R = _mulberry32(0xA9E7);
+  const mk = (w, h) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; return cv; };
+
+  // static star field (baked horizon fade)
+  const starCv = mk(512, 256), sc = starCv.getContext('2d');
+  sc.imageSmoothingEnabled = false;
+  for (let i = 0; i < 190; i++) {
+    const x = (R() * 512) | 0, y = (R() * 256) | 0;
+    const a = 0.25 + R() * 0.75;
+    const s = R() < 0.14 ? 2 : 1;
+    const col = R() < 0.12 ? '255,240,210' : (R() < 0.25 ? '190,220,255' : '225,235,255');
+    sc.fillStyle = 'rgba(' + col + ',' + a.toFixed(2) + ')';
+    sc.fillRect(x, y, s, s);
+  }
+  const fade = sc.createLinearGradient(0, 256 * 0.55, 0, 256);
+  fade.addColorStop(0, 'rgba(0,0,0,0)');
+  fade.addColorStop(1, 'rgba(0,0,0,1)');
+  sc.globalCompositeOperation = 'destination-out';
+  sc.fillStyle = fade;
+  sc.fillRect(0, 0, 512, 256);
+  sc.globalCompositeOperation = 'source-over';
+
+  // twinklers (capped)
+  const twinklers = [];
+  for (let i = 0; i < 26; i++) {
+    twinklers.push({ x: R(), y: 0.04 + R() * 0.62, ph: R() * 6.283, sp: 0.7 + R() * 1.9, s: R() < 0.3 ? 2 : 1 });
+  }
+
+  // deep-water biolum sparkles (capped)
+  const sparkles = [];
+  for (let i = 0; i < 34; i++) {
+    sparkles.push({ x: R(), d: 0.22 + R() * 0.78, ph: R() * 6.283, sp: 0.5 + R() * 1.6, s: R() < 0.25 ? 2 : 1 });
+  }
+
+  // moon disc with craters baked
+  const moonCv = mk(64, 64), mc = moonCv.getContext('2d');
+  mc.imageSmoothingEnabled = false;
+  const mcx = 32, mcy = 32, mr = 22;
+  for (let y = -mr; y <= mr; y++) {
+    const hw = Math.floor(Math.sqrt(Math.max(0, mr * mr - y * y)));
+    if (hw <= 0) continue;
+    mc.fillStyle = '#dfe7f2';
+    mc.fillRect(mcx - hw, mcy + y, hw * 2 + 1, 1);
+  }
+  mc.fillStyle = '#b9c5da';
+  for (let y = -mr; y <= mr; y++) {
+    const hw = Math.floor(Math.sqrt(Math.max(0, mr * mr - y * y)));
+    if (hw <= 0) continue;
+    const sh = Math.floor(hw * 0.35 * Math.max(0, (y + mr) / (2 * mr)));
+    if (sh > 0) mc.fillRect(mcx + hw - sh, mcy + y, sh + 1, 1);
+  }
+  mc.fillStyle = '#aebbd2';
+  const craters = [[-8,-6,6,4],[6,2,5,5],[-2,10,7,3],[10,-10,3,3],[-12,7,3,3]];
+  for (const cr of craters) {
+    for (let y = -cr[3]; y <= cr[3]; y++) {
+      const hw = Math.floor(cr[2] * Math.sqrt(Math.max(0, 1 - (y * y) / (cr[3] * cr[3]))));
+      if (hw > 0) mc.fillRect(mcx + cr[0] - hw, mcy + cr[1] + y, hw * 2 + 1, 1);
+    }
+  }
+  mc.fillStyle = '#f4f8ff';
+  mc.fillRect(mcx - 14, mcy - 12, 4, 2); mc.fillRect(mcx - 16, mcy - 6, 2, 4);
+  mc.fillRect(mcx - 4, mcy - 18, 5, 2); mc.fillRect(mcx + 5, mcy - 15, 3, 2);
+
+  // cached warm horizon glow strip
+  const glowCv = mk(8, 64), gc = glowCv.getContext('2d');
+  const gg = gc.createLinearGradient(0, 0, 0, 64);
+  gg.addColorStop(0.0, 'rgba(255,120,60,0)');
+  gg.addColorStop(0.45, 'rgba(230,100,90,0.28)');
+  gg.addColorStop(0.8, 'rgba(255,150,70,0.72)');
+  gg.addColorStop(1.0, 'rgba(255,210,130,0.95)');
+  gc.fillStyle = gg;
+  gc.fillRect(0, 0, 8, 64);
+
+  // cached vignette
+  const vigCv = mk(512, 512), vc = vigCv.getContext('2d');
+  const vg = vc.createRadialGradient(256, 256, 150, 256, 256, 360);
+  vg.addColorStop(0, 'rgba(0,0,12,0)');
+  vg.addColorStop(0.72, 'rgba(0,0,12,0.16)');
+  vg.addColorStop(1, 'rgba(0,0,12,0.62)');
+  vc.fillStyle = vg;
+  vc.fillRect(0, 0, 512, 512);
+
+  _NIGHT = { starCv: starCv, twinklers: twinklers, sparkles: sparkles, moonCv: moonCv, glowCv: glowCv, vigCv: vigCv };
+  return _NIGHT;
+}
+
+function drawNightOverlay(c, W, H, dn, t) {
+  // smooth darkness from gameHour
+  const hour = (typeof dn === 'number') ? dn : ((dn && (dn.gameHour != null ? dn.gameHour : dn.hour)) != null ? (dn.gameHour != null ? dn.gameHour : dn.hour) : 12);
+  const h = ((hour % 24) + 24) % 24;
+  const sun = Math.sin((h - 6) * Math.PI / 12); // -1..1
+  const ss = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+  const dayAmt = ss(-0.18, 0.28, sun);
+  const dark = 1 - dayAmt;
+  const glow = Math.pow(Math.max(0, 1 - Math.abs(sun) / 0.38), 1.6);
+  if (dark < 0.012 && glow < 0.02) return;
+
+  const NC = _nightInit();
+  const oldSmooth = c.imageSmoothingEnabled;
+  c.save();
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.imageSmoothingEnabled = false;
+
+  const zoom = ((typeof cam !== 'undefined' && cam && cam.zoom) ? cam.zoom : 1) * (H / ((typeof window !== 'undefined' && window.H) || H));
+  const camY = (typeof cam !== 'undefined' && cam) ? cam.y : 0;
+  const horizonRaw = (WATER_Y - camY) * zoom + H / 2;
+  const skyTopRaw = (SKY_TOP - camY) * zoom + H / 2;
+  const horizon = Math.max(0, Math.min(H, horizonRaw));
+  let bandTop = Math.max(0, Math.min(skyTopRaw, horizon - 24));
+  if (horizon - bandTop < 24) bandTop = Math.max(0, horizon - 24);
+  const bandH = horizon - bandTop;
+
+  // 1) blue-teal night gradient (per-frame gradient #1)
+  if (dark > 0.012) {
+    const hf = Math.max(0.02, Math.min(0.98, horizon / H));
+    const g = c.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, 'rgba(3,7,26,' + (0.66 * dark).toFixed(3) + ')');
+    g.addColorStop(Math.min(0.97, Math.max(0.012, hf * 0.5)), 'rgba(6,14,44,' + (0.50 * dark).toFixed(3) + ')');
+    g.addColorStop(Math.max(0.02, Math.min(0.985, hf - 0.002)), 'rgba(10,24,60,' + (0.42 * dark).toFixed(3) + ')');
+    g.addColorStop(Math.min(0.995, hf + 0.02), 'rgba(4,12,32,' + (0.56 * dark).toFixed(3) + ')');
+    g.addColorStop(1, 'rgba(1,5,16,' + (0.78 * dark).toFixed(3) + ')');
+    c.fillStyle = g;
+    c.fillRect(0, 0, W, H);
+  }
+
+  // 2) stars only in sky area, fading with darkness
+  if (dark > 0.12 && bandH > 12) {
+    c.globalAlpha = Math.min(1, dark * 0.95);
+    c.drawImage(NC.starCv, 0, bandTop, W, bandH);
+    c.globalAlpha = 1;
+    c.fillStyle = '#dbe8ff';
+    for (const s of NC.twinklers) {
+      if (s.y > 0.78) continue;
+      const tw = 0.25 + 0.75 * Math.max(0, Math.sin(t * s.sp + s.ph));
+      const a = dark * tw * 0.9;
+      if (a < 0.05) continue;
+      c.globalAlpha = a;
+      c.fillRect((s.x * W) | 0, (bandTop + s.y * bandH) | 0, s.s, s.s);
+    }
+    c.globalAlpha = 1;
+  }
+
+  // 3) moon positioned by hour + glow (per-frame gradient #2)
+  const frac = (h >= 18) ? (h - 18) / 12 : (h < 6 ? (h + 6) / 12 : -1);
+  if (frac >= 0 && dark > 0.05 && horizon > 8) {
+    const arc = Math.sin(Math.PI * frac);
+    const r = Math.max(10, Math.min(26, Math.min(W, H) * 0.032));
+    const mx = W * (0.12 + 0.76 * frac);
+    const my = horizon - r - 8 - arc * Math.max(10, bandH * 0.72);
+    const fade = Math.min(1, Math.sin(Math.PI * frac) * 3.2);
+    const mA = dark * fade;
+    if (mA > 0.02) {
+      const gs = r * 5.2;
+      const mg = c.createRadialGradient(mx, my, r * 0.5, mx, my, gs);
+      mg.addColorStop(0, 'rgba(190,210,255,' + (0.26 * mA).toFixed(3) + ')');
+      mg.addColorStop(0.35, 'rgba(130,165,245,' + (0.13 * mA).toFixed(3) + ')');
+      mg.addColorStop(1, 'rgba(60,90,190,0)');
+      c.fillStyle = mg;
+      c.fillRect(mx - gs, my - gs, gs * 2, gs * 2);
+      c.globalAlpha = mA;
+      c.drawImage(NC.moonCv, mx - r, my - r, r * 2, r * 2);
+      c.globalAlpha = 1;
+    }
+  }
+
+  // 4) warm dawn/dusk horizon glow + faint water reflection
+  if (glow > 0.02 && horizon > 0 && horizon < H) {
+    const gh = Math.max(18, Math.min(220, Math.max(40, bandH * 0.6), H * 0.36));
+    c.globalAlpha = Math.min(0.9, glow * 0.85);
+    c.drawImage(NC.glowCv, 0, horizon - gh, W, gh);
+    c.globalAlpha = 1;
+    if (H - horizon > 6) {
+      const rh = Math.min(gh * 0.5, (H - horizon) * 0.6);
+      c.save();
+      c.translate(0, horizon * 2);
+      c.scale(1, -1);
+      c.globalAlpha = Math.min(0.5, glow * 0.32);
+      c.drawImage(NC.glowCv, 0, horizon - rh, W, rh);
+      c.restore();
+      c.globalAlpha = 1;
+    }
+  }
+
+  // 5) bioluminescent sparkles in deep water
+  if (dark > 0.22 && H - horizon > 16) {
+    const wh = H - horizon;
+    for (const s of NC.sparkles) {
+      if (s.d < 0.22) continue;
+      const tw = 0.5 + 0.5 * Math.sin(t * s.sp + s.ph);
+      const a = dark * (0.08 + 0.5 * tw * tw);
+      if (a < 0.03) continue;
+      c.fillStyle = 'rgba(120,245,220,' + a.toFixed(3) + ')';
+      c.fillRect((s.x * W) | 0, (horizon + s.d * wh) | 0, s.s, s.s);
+    }
+  }
+
+  // 6) subtle vignette
+  const va = Math.min(0.85, dark * 0.7 + glow * 0.15);
+  if (va > 0.02) {
+    c.globalAlpha = va;
+    c.drawImage(NC.vigCv, 0, 0, W, H);
+    c.globalAlpha = 1;
+  }
+
+  c.restore();
+  c.imageSmoothingEnabled = oldSmooth;
+}
+
+
   // ---- Day/night tint + pill (after the game frame draws) ----
   var origRAF = window.requestAnimationFrame.bind(window);
   window.requestAnimationFrame = function (cb) {
@@ -8219,12 +9247,7 @@ setTimeout(refresh,300);
         var cv = document.getElementById('game');
         if (cv) {
           var c = cv.getContext('2d');
-          var tint = dn.phase === 'night' ? 'rgba(6,10,48,0.42)' : dn.phase === 'dusk' ? 'rgba(120,50,10,0.20)'
-            : dn.phase === 'dawn' ? 'rgba(255,150,80,0.12)' : null;
-          if (tint) {
-            c.setTransform(1, 0, 0, 1, 0, 0);
-            c.fillStyle = tint; c.fillRect(0, 0, cv.width, cv.height);
-          }
+          drawNightOverlay(c, cv.width, cv.height, dn, ts / 1000);
         }
         var hh = Math.floor(dn.gameHour), mm = Math.floor((dn.gameHour - hh) * 60);
         pill.textContent = (dn.phase === 'night' ? '🌙 Night ' : dn.phase === 'day' ? '☀ Day ' : '🌅 ' + dn.phase + ' ') +
