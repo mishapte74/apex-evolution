@@ -2570,73 +2570,6 @@ function drawAnimalChunky(c, a, t) {
 
 
 
-  /* Detail pass (ChatGPT, adapted): species markings over chunky body.
-     Wrapped save/restore so clipBlock cannot leak; scaled to body size. */
-  function drawSpeciesDetail(c, a, sp, r, t) {
-    var k = a.species;
-    c.save(); c.scale(1.3, 1.9);
-    if (k === "shark") {
-      for (var i=0;i<4;i++){ var x=-r*0.08-i*r*0.075; line(x,-r*0.2,x-r*0.015,r*0.17,r*0.035,sp.stripe); }
-      line(-r*0.38,-r*0.18,-r*0.28,-r*0.26,r*0.025,sp.belly);
-      line(-r*0.3,-r*0.12,-r*0.23,-r*0.2,r*0.025,sp.belly);
-    } else if (k === "turtle" || k === "snapping") {
-      ell(-r*0.08,0,r*0.37,r*0.29,0,sp.stripe);
-      line(-r*0.42,0,r*0.28,0,r*0.035,sp.fin);
-      line(-r*0.08,-r*0.28,-r*0.08,r*0.28,r*0.035,sp.fin);
-      for (var i2=0;i2<4;i2++){ var x2=-r*0.34+i2*r*0.18;
-        line(x2,-r*0.27,x2-r*0.05,-r*0.17,r*0.025,sp.belly);
-        line(x2,r*0.27,x2-r*0.05,r*0.17,r*0.025,sp.belly); }
-    } else if (k === "eagle") {
-      ell(r*0.59,-r*0.12,r*0.22,r*0.2,0,sp.belly);
-      line(-r*0.69,-r*0.14,-r*0.69,r*0.14,r*0.08,sp.belly);
-    } else if (k === "penguin") {
-      ell(r*0.08,0,r*0.38,r*0.29,0,sp.belly);
-      line(r*0.24,-r*0.23,r*0.34,0,r*0.045,sp.stripe);
-      line(r*0.34,0,r*0.24,r*0.23,r*0.045,sp.stripe);
-    } else if (k === "croc" || k === "komodo") {
-      for (var i3=0;i3<8;i3++){ var x3=-r*0.58+i3*r*0.15;
-        tri(x3-r*0.055,-r*0.19,x3,-r*0.32,x3+r*0.055,-r*0.19,sp.stripe);
-        tri(x3-r*0.055,r*0.19,x3,r*0.32,x3+r*0.055,r*0.19,sp.stripe); }
-    } else if (k === "dragon") {
-      for (var i4=0;i4<6;i4++){ var x4=-r*0.48+i4*r*0.16;
-        tri(x4-r*0.055,-r*0.18,x4,-r*(0.33+(i4%2)*0.035),x4+r*0.055,-r*0.18,sp.fin); }
-      for (var i5=0;i5<5;i5++){ var x5=-r*0.4+i5*r*0.17;
-        tri(x5-r*0.04,r*0.18,x5,r*0.28,x5+r*0.04,r*0.18,sp.stripe); }
-    } else if (k === "fox") {
-      ell(r*0.52,r*0.12,r*0.18,r*0.14,0,sp.belly);
-      ell(-r*0.68,0,r*0.16,r*0.2,0,sp.belly);
-    } else if (k === "orca") {
-      ell(r*0.4,-r*0.2,r*0.13,r*0.1,0,sp.belly);
-      ell(-r*0.12,r*0.13,r*0.34,r*0.17,0,sp.belly);
-    } else if (k === "dolphin") {
-      ell(r*0.05,r*0.18,r*0.43,r*0.14,0,sp.belly);
-      line(-r*0.28,-r*0.13,r*0.28,-r*0.1,r*0.025,sp.stripe);
-    } else if (k === "whale") {
-      for (var i6=0;i6<5;i6++){ var x6=r*0.02+i6*r*0.075; line(x6,r*0.18,x6+r*0.03,r*0.32,r*0.025,sp.stripe); }
-    } else if (k === "owl") {
-      ell(r*0.44,-r*0.03,r*0.22,r*0.25,0,sp.belly);
-      ell(r*0.44,-r*0.03,r*0.15,r*0.18,0,sp.stripe);
-    } else if (k === "bear" || k === "polar" || k === "wolf") {
-      ell(r*0.57,r*0.02,r*0.17,r*0.14,0,sp.belly);
-      for (var i7=0;i7<4;i7++) line(-r*0.3+i7*r*0.12,-r*0.2,-r*0.24+i7*r*0.12,-r*0.1,r*0.025,sp.stripe);
-    } else if (k === "jellyfish") {
-      for (var i8=-2;i8<=2;i8++) line(r*(i8*0.12),-r*0.25,r*(i8*0.1),r*0.1,r*0.025,sp.stripe);
-    } else if (k === "octopus" || k === "squid" || k === "kraken") {
-      [-1,1].forEach(function(side){ for (var i9=0;i9<4;i9++)
-        circ(-r*0.18-i9*r*0.13, side*(r*0.3+i9*r*0.025), r*0.025, sp.belly); });
-    } else if (k === "seal") {
-      ell(r*0.42,r*0.15,r*0.31,r*0.14,0,sp.belly);
-      line(r*0.7,r*0.02,r*0.9,-r*0.02,r*0.018,sp.fin);
-      line(r*0.7,r*0.08,r*0.9,r*0.13,r*0.018,sp.fin);
-    } else if (k === "puffer") {
-      circ(-r*0.18,-r*0.1,r*0.035,sp.stripe); circ(r*0.05,r*0.16,r*0.035,sp.stripe);
-      circ(-r*0.3,r*0.12,r*0.035,sp.stripe);
-    } else if (k === "clown") {
-      for (var i10=0;i10<4;i10++){ var x10=-r*0.28+i10*r*0.13;
-        line(x10,-r*0.2,x10+r*0.05,-r*0.08,r*0.018,sp.fin); }
-    }
-    c.restore();
-  }
   if (false && (kind === "fish" || kind === "shark" || kind === "angler") && window.drawFish) { /* chunky original preferred by misha; realistic side-profile disabled */
     /* DeepSeek fish-render-v2: procedural noise scales, normal-map-like
        shading, wet specular (roughness), SSS translucent fins, rim light,
@@ -3280,103 +3213,120 @@ function drawAnimalChunky(c, a, t) {
     [-0.28,0,0.28].forEach(function(f){tri(r*2.18,r*f-r*0.07,r*2.18,r*f+r*0.07,r*1.95,r*f,"#ffffff");});
 
   } else if (kind === "armadillo") {
-    c.save(); c.scale(1.45, 1.45);
-    line(-r*0.68, r*0.08, -r*1.05, r*(0.13+wag*0.08), r*0.16, sp.fin);
-    circ(-r*1.04, r*(0.13+wag*0.08), r*0.12, sp.body);
-    legSide(-r*0.42,-1,r*0.55,r*0.32,sp.fin,0); legSide(-r*0.42,1,r*0.55,r*0.32,sp.fin,3.1);
-    legSide(r*0.35,-1,r*0.55,r*0.3,sp.fin,1.6); legSide(r*0.35,1,r*0.55,r*0.3,sp.fin,4.7);
-    block(r*1.35, r*0.83, r*0.22, sp.body);
-    ell(r*0.69,-r*0.02,r*0.3,r*0.27,0,sp.body);
-    tri(r*0.82,-r*0.16, r*1.18,-r*0.08, r*0.84,r*0.13, sp.belly);
-    circ(r*0.56,-r*0.29,r*0.11,sp.fin); circ(r*0.56,r*0.25,r*0.11,sp.fin);
-    clipBlock(r*1.2, r*0.76, r*0.2);
-    for (var ai=-2; ai<=2; ai++) line(r*(ai*0.19-0.05),-r*0.34, r*(ai*0.19-0.05),r*0.34, r*0.055, sp.stripe);
-    c.restore();
-    eyes(r*0.8, r*0.16, r*0.07); mouth(r*1.1, r*0.3, false);
-    c.restore();
+    /* chunky aprobat: corp-bloc, picioare scurte, benzi pe carapace */
+    line(-r*0.95, wag*r*0.1, -r*1.55, wag*r*0.22, r*0.2, sp.fin);
+    circ(-r*1.58, wag*r*0.22, r*0.14, sp.fin);
+    [-1,1].forEach(function(side){
+      legSide(-r*0.55, side, r*0.66, r*0.42, sp.fin, side);
+      legSide(r*0.5, side, r*0.66, r*0.42, sp.fin, side+2.4);
+      tri(r*0.85, side*r*0.42, r*0.62, side*r*0.95, r*1.12, side*r*0.55, sp.body);
+    });
+    block(r*2.0, r*1.4, r*0.58, sp.body);
+    clipBlock(r*2.0, r*1.4, r*0.58);
+    c.fillStyle = sp.stripe;
+    [-0.62,-0.25,0.12,0.49].forEach(function(f){ c.fillRect(r*f-r*0.09, -r*0.7, r*0.18, r*1.4); });
+    c.restore(); rr(0,0,r*2.0,r*1.4,r*0.58,null);
+    circ(r*1.05, 0, r*0.5, sp.body);
+    tri(r*1.3, -r*0.3, r*1.95, 0, r*1.3, r*0.3, shade(sp.body,0.18));
+    circ(r*1.92, 0, r*0.11, "#1d2733");
+    cheek(r*1.05,-r*0.4); cheek(r*1.05,r*0.4);
+    eyes(r*1.18, r*0.26, r*0.1);
   } else if (kind === "goat") {
-    c.save(); c.scale(1.45, 1.45);
-    line(-r*0.66,-r*0.02, -r*0.91,-r*(0.2+wag*0.06), r*0.12, sp.fin);
-    legSide(-r*0.4,-1,r*0.55,r*0.42,sp.fin,0); legSide(-r*0.4,1,r*0.55,r*0.42,sp.fin,3.1);
-    legSide(r*0.38,-1,r*0.55,r*0.39,sp.fin,1.6); legSide(r*0.38,1,r*0.55,r*0.39,sp.fin,4.7);
-    block(r*1.35, r*0.84, r*0.24, sp.body);
-    ell(r*0.62,-r*0.04,r*0.36,r*0.3,-0.08,sp.body);
-    ell(r*0.82,-r*0.13,r*0.28,r*0.26,0,sp.belly);
-    ell(r*1.02,-r*0.05,r*0.19,r*0.15,0,sp.belly);
-    line(r*0.65,-r*0.29, r*0.56,-r*0.52, r*0.1, sp.fin); line(r*0.56,-r*0.52, r*0.4,-r*0.58, r*0.08, sp.fin);
-    line(r*0.65,r*0.17, r*0.55,r*0.42, r*0.1, sp.fin); line(r*0.55,r*0.42, r*0.4,r*0.47, r*0.08, sp.fin);
-    tri(r*0.83,r*0.1, r*0.97,r*0.12, r*0.81,r*0.38, sp.fin);
-    eyes(r*0.88, r*0.18, r*0.07); mouth(r*1.16, r*0.28, false);
-    c.restore();
+    ell(-r*1.2, wag*r*0.1, r*0.42, r*0.26, wag*0.2, sp.fin);
+    [-1,1].forEach(function(side){
+      legSide(-r*0.55, side, r*0.66, r*0.42, sp.fin, side);
+      legSide(r*0.5, side, r*0.66, r*0.42, sp.fin, side+2.4);
+      /* coarne curbate înapoi + urechi */
+      line(r*0.82, side*r*0.38, r*0.55, side*r*0.85, r*0.16, sp.fin);
+      line(r*0.55, side*r*0.85, r*0.2, side*r*0.95, r*0.13, sp.fin);
+      ell(r*0.95, side*r*0.62, r*0.3, r*0.16, side*0.6, sp.body);
+    });
+    block(r*2.0, r*1.4, r*0.58, sp.body);
+    ell(r*0.2, 0, r*0.58, r*0.46, 0, sp.belly);
+    circ(r*1.05, 0, r*0.55, sp.body);
+    ell(r*1.45, 0, r*0.42, r*0.36, 0, sp.belly);
+    tri(r*1.35, -r*0.12, r*1.75, 0, r*1.35, r*0.12, sp.fin); /* barbă */
+    circ(r*1.82, 0, r*0.11, "#1d2733");
+    cheek(r*1.05,-r*0.42); cheek(r*1.05,r*0.42);
+    eyes(r*1.2, r*0.28, r*0.1);
   } else if (kind === "heron") {
-    c.save(); c.scale(1.45, 1.45);
-    line(-r*0.18,r*0.24, -r*0.25,r*(0.72+flap*0.06), r*0.075, sp.fin);
-    line(r*0.18,r*0.24, r*0.2,r*(0.7-flap*0.06), r*0.075, sp.fin);
-    tailFan(-r*0.5, r*0.5, r*0.45, sp.stripe);
-    wing(-1, r*0.35, r*0.62, r*0.3, sp.fin, sp.stripe);
-    wing(1, r*0.35, r*0.62, r*0.3, sp.fin, sp.stripe);
-    block(r*1.08, r*0.7, r*0.2, sp.body);
-    line(r*0.55,-r*0.08, r*0.7,-r*0.35, r*0.2, sp.body);
-    line(r*0.7,-r*0.35, r*0.94,-r*0.43, r*0.18, sp.body);
-    circ(r*0.95,-r*0.43,r*0.17,sp.body);
-    tri(r*1.03,-r*0.48, r*1.42,-r*0.43, r*1.04,-r*0.35, sp.fin);
-    line(r*0.67,-r*0.31, r*0.88,-r*0.39, r*0.07, sp.belly);
-    dotEye(r*0.99,-r*0.47,r*0.06); dotEye(r*0.99,-r*0.36,r*0.06);
-    c.restore();
+    /* ca pasărea chunky aprobată: aripi, corp-bloc, cap mare, cioc lung */
+    tailFan(-r*0.92, r*1.05, r*0.68, sp.fin);
+    wing(-1, r*0.75, r*1.25, r*0.52, sp.fin, sp.stripe);
+    wing(1, r*0.75, r*1.25, r*0.52, sp.fin, sp.stripe);
+    if (a.onGround) {
+      legSide(-r*0.4, -1, r*0.75, r*0.42, sp.fin, 0);
+      legSide(-r*0.4, 1, r*0.75, r*0.42, sp.fin, 3.1);
+    }
+    block(r*2.0, r*1.5, r*0.55, sp.body);
+    ell(r*0.3, 0, r*0.58, r*0.46, 0, sp.belly);
+    circ(r*1.12, 0, r*0.5, sp.body);
+    line(r*0.95, -r*0.3, r*0.55, -r*0.6, r*0.1, sp.stripe);
+    line(r*0.95, r*0.3, r*0.55, r*0.6, r*0.1, sp.stripe);
+    tri(r*1.42, -r*0.16, r*2.45, 0, r*1.42, r*0.16, sp.fin);
+    cheek(r*1.15,-r*0.4); cheek(r*1.15,r*0.4);
+    eyes(r*1.28, r*0.26, r*0.1);
   } else if (kind === "sloth") {
-    c.save(); c.scale(1.45, 1.45);
-    line(-r*0.65,r*0.08, -r*0.94,r*(0.18+wag*0.05), r*0.11, sp.fin);
-    legSide(-r*0.42,-1,r*0.58,r*0.46,sp.body,0); legSide(-r*0.42,1,r*0.58,r*0.46,sp.body,3.1);
-    legSide(r*0.38,-1,r*0.58,r*0.44,sp.body,1.6); legSide(r*0.38,1,r*0.58,r*0.44,sp.body,4.7);
-    block(r*1.32, r*0.9, r*0.28, sp.body);
-    circ(r*0.7,-r*0.12,r*0.27,sp.body);
-    ell(r*0.83,-r*0.11,r*0.17,r*0.18,0,sp.belly);
-    ell(r*0.9,-r*0.13,r*0.11,r*0.1,0,sp.fin);
-    circ(r*1.02,-r*0.02,r*0.06,sp.fin);
-    tri(-r*0.2,-r*0.38, -r*0.05,-r*0.49, r*0.02,-r*0.34, sp.stripe);
-    tri(-r*0.55,r*0.12, -r*0.68,r*0.24, -r*0.48,r*0.3, sp.stripe);
-    eyes(r*0.88, r*0.14, r*0.06);
-    c.restore();
+    [-1,1].forEach(function(side){
+      legSide(-r*0.55, side, r*0.68, r*0.44, sp.body, side);
+      legSide(r*0.5, side, r*0.68, r*0.44, sp.body, side+2.4);
+      /* gheare */
+      line(r*0.62, side*r*1.08, r*0.85, side*r*1.2, r*0.09, sp.fin);
+      line(-r*0.42, side*r*1.08, -r*0.2, side*r*1.2, r*0.09, sp.fin);
+    });
+    block(r*1.95, r*1.5, r*0.62, sp.body);
+    ell(r*0.15, 0, r*0.6, r*0.48, 0, sp.belly);
+    circ(r*1.02, 0, r*0.56, sp.body);
+    ell(r*1.18, 0, r*0.4, r*0.42, 0, sp.belly);
+    ell(r*1.3, -r*0.2, r*0.2, r*0.14, -0.5, sp.fin);
+    ell(r*1.3, r*0.2, r*0.2, r*0.14, 0.5, sp.fin);
+    cheek(r*1.05,-r*0.44); cheek(r*1.05,r*0.44);
+    eyes(r*1.32, r*0.2, r*0.1);
+    circ(r*1.55, 0, r*0.11, "#1d2733");
   } else if (kind === "manta") {
-    c.save(); c.scale(1.45, 1.45);
-    line(-r*0.72,0, -r*1.3,r*(0.04+wag*0.1), r*0.055, sp.fin);
-    tri(r*0.05,-r*0.12, -r*0.42,-r*(0.72+flap*0.12), r*0.36,-r*0.35, sp.body);
-    tri(r*0.05,r*0.12, -r*0.42,r*(0.72+flap*0.12), r*0.36,r*0.35, sp.body);
-    tri(-r*0.35,-r*0.48, -r*0.8,-r*(0.82+flap*0.12), -r*0.55,-r*0.2, sp.fin);
-    tri(-r*0.35,r*0.48, -r*0.8,r*(0.82+flap*0.12), -r*0.55,r*0.2, sp.fin);
-    ell(-r*0.08,0,r*0.76,r*0.43,0,sp.body);
-    ell(r*0.13,0,r*0.39,r*0.25,0,sp.belly);
-    ell(r*0.53,-r*0.19,r*0.18,r*0.17,0,sp.body); ell(r*0.53,r*0.19,r*0.18,r*0.17,0,sp.body);
-    tri(r*0.57,-r*0.25, r*0.86,-r*0.43, r*0.73,-r*0.09, sp.fin);
-    tri(r*0.57,r*0.25, r*0.86,r*0.43, r*0.73,r*0.09, sp.fin);
-    circ(-r*0.2,-r*0.2,r*0.06,sp.stripe); circ(-r*0.2,r*0.2,r*0.06,sp.stripe);
-    circ(-r*0.45,-r*0.35,r*0.05,sp.stripe); circ(-r*0.45,r*0.35,r*0.05,sp.stripe);
-    eyes(r*0.55, r*0.22, r*0.07); mouth(r*0.78, r*0.3, false);
-    c.restore();
+    /* ca stingray chunky aprobat: romb lat + coadă subțire */
+    c.strokeStyle = sp.fin; c.lineWidth = r*0.14; c.lineCap = "round";
+    c.beginPath(); c.moveTo(-r*0.9, 0);
+    c.quadraticCurveTo(-r*1.9, wag*r*0.45, -r*2.8, wag*r*0.8); c.stroke();
+    c.beginPath();
+    c.moveTo(r*1.35, 0);
+    c.lineTo(r*0.1, -r*1.85); c.lineTo(-r*1.05, -r*0.55);
+    c.lineTo(-r*1.3, 0); c.lineTo(-r*1.05, r*0.55);
+    c.lineTo(r*0.1, r*1.85); c.closePath();
+    c.closePath(); c.fillStyle = sp.body; c.fill(); out();
+    ell(r*0.35, 0, r*0.62, r*0.46, 0, sp.belly);
+    c.fillStyle = sp.stripe;
+    [[-0.35,-0.95],[0.2,-1.2],[-0.5,0.85],[0.25,1.1]].forEach(function(q){
+      c.beginPath(); c.arc(r*q[0], r*q[1], r*0.11, 0, 6.29); c.fill(); });
+    tri(r*1.05, -r*0.42, r*1.6, -r*0.7, r*1.3, -r*0.15, sp.fin);
+    tri(r*1.05, r*0.42, r*1.6, r*0.7, r*1.3, r*0.15, sp.fin);
+    cheek(r*0.85,-r*0.5); cheek(r*0.85,r*0.5);
+    eyes(r*0.98, r*0.32, r*0.1);
+    mouth(r*1.3, r*0.4, false);
   } else if (kind === "lantern") {
-    c.save(); c.scale(1.45, 1.45);
-    tailFan(-r*0.66, r*0.55, r*0.4, sp.fin);
-    sideFin(-r*0.2,-1,r*0.4,sp.fin,false); sideFin(-r*0.2,1,r*0.4,sp.fin,false);
-    sideFin(r*0.25,-1,r*0.4,sp.fin,false); sideFin(r*0.25,1,r*0.4,sp.fin,false);
-    block(r*1.3, r*0.8, r*0.24, sp.body);
-    ell(r*0.48,0,r*0.39,r*0.39,0,sp.body);
-    ell(r*0.73,r*0.2,r*0.25,r*0.17,0,sp.fin);
-    line(r*0.46,-r*0.3, r*(0.62+wag*0.03),-r*0.66, r*0.055, sp.stripe);
-    var lg2=c.createRadialGradient(r*0.62,-r*0.69,1,r*0.62,-r*0.69,r*0.3);
-    lg2.addColorStop(0,"rgba(150,245,235,.45)"); lg2.addColorStop(1,"rgba(150,245,235,0)");
-    c.fillStyle=lg2; c.beginPath(); c.arc(r*0.62,-r*0.69,r*0.3,0,6.29); c.fill();
-    circ(r*(0.62+wag*0.03),-r*0.69,r*0.105,sp.stripe);
-    circ(r*(0.62+wag*0.03),-r*0.69,r*0.045,sp.belly);
-    [[-0.15,-0.19],[0.06,-0.25],[0.26,-0.18],[-0.13,0.18],[0.12,0.23]].forEach(function(q){ circ(r*q[0],r*q[1],r*0.055,sp.stripe); });
-    line(r*0.25,-r*0.12, r*0.3,r*0.13, r*0.045, sp.fin);
-    eyes(r*0.68, r*0.18, r*0.08); mouth(r*0.92, r*0.34, true);
-    c.restore();
+    /* ca angler chunky aprobat: corp-bloc, înotătoare, lumină */
+    var llen=r*2.0, lwid=r*1.45;
+    tailFan(-llen/2+r*0.05, lwid*0.9, r*0.7, sp.fin);
+    sideFin(-r*0.15,-1,lwid/2,sp.fin,true); sideFin(-r*0.15,1,lwid/2,sp.fin,true);
+    block(llen,lwid,r*0.55,sp.body);
+    ell(r*0.25,0,r*0.55,r*0.46,0,sp.belly);
+    c.fillStyle=sp.stripe;
+    [[-0.55,-0.4],[-0.3,0.45],[0.05,-0.52],[-0.05,0.3]].forEach(function(q){
+      c.beginPath();c.arc(r*q[0],r*q[1],r*0.11,0,6.29);c.fill();});
+    var lglow=0.65+0.35*Math.sin(t*4+a.tailPh);
+    c.strokeStyle=sp.stripe;c.lineWidth=r*0.09;c.lineCap="round";
+    c.beginPath();c.moveTo(r*0.55,0);c.quadraticCurveTo(r*1.2,-r*0.7,r*1.65,-r*0.5+wag*r*0.12);c.stroke();
+    var lg3=c.createRadialGradient(r*1.68,-r*0.5+wag*r*0.12,2,r*1.68,-r*0.5+wag*r*0.12,r*0.8);
+    lg3.addColorStop(0,"rgba(150,245,235,"+(0.8*lglow)+")");lg3.addColorStop(1,"rgba(150,245,235,0)");
+    c.fillStyle=lg3;c.beginPath();c.arc(r*1.68,-r*0.5+wag*r*0.12,r*0.8,0,6.29);c.fill();
+    circ(r*1.68,-r*0.5+wag*r*0.12,r*0.18,sp.stripe);
+    cheek(r*0.7,-r*0.48); cheek(r*0.7,r*0.48);
+    eyes(r*0.68,r*0.34,r*0.11); mouth(r*0.98,r*0.6,true);
   } else {
     block(r * 1.9, r * 1.5, r * 0.55, sp.body);
     eyes(r * 0.6, r * 0.34);
     mouth(r * 0.88, r * 0.42, false);
   }
-  drawSpeciesDetail(c, a, sp, r, t);
   c.restore();
 }
 /* PIXEL ART (stilul ales de misha, 2026-12-27): animalul chunky aprobat
